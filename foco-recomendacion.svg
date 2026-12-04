@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="100%" height="100%">
+  <defs>
+    <radialGradient id="bulbGlowGrad" cx="50%" cy="40%" r="55%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="35%" stop-color="#fef08a"/>
+      <stop offset="70%" stop-color="#eab308"/>
+      <stop offset="100%" stop-color="#ca8a04"/>
+    </radialGradient>
+    <radialGradient id="haloSun" cx="50%" cy="40%" r="50%">
+      <stop offset="0%" stop-color="#facc15" stop-opacity="0.6"/>
+      <stop offset="60%" stop-color="#eab308" stop-opacity="0.2"/>
+      <stop offset="100%" stop-color="#ca8a04" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="sproutGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#86efac"/>
+      <stop offset="60%" stop-color="#22c55e"/>
+      <stop offset="100%" stop-color="#15803d"/>
+    </linearGradient>
+    <filter id="bulbDropGlow" x="-25%" y="-25%" width="150%" height="150%">
+      <feDropShadow dx="0" dy="2" stdDeviation="6" flood-color="#facc15" flood-opacity="0.75"/>
+    </filter>
+  </defs>
+
+  <!-- Halo de luz radiante -->
+  <circle cx="80" cy="50" r="46" fill="url(#haloSun)"/>
+
+  <!-- Rayitos de luz divergentes -->
+  <line x1="80" y1="12" x2="80" y2="4" stroke="#fde047" stroke-width="3" stroke-linecap="round"/>
+  <line x1="110" y1="24" x2="116" y2="18" stroke="#fde047" stroke-width="3" stroke-linecap="round"/>
+  <line x1="122" y1="50" x2="130" y2="50" stroke="#fde047" stroke-width="3" stroke-linecap="round"/>
+  <line x1="50" y1="24" x2="44" y2="18" stroke="#fde047" stroke-width="3" stroke-linecap="round"/>
+  <line x1="38" y1="50" x2="30" y2="50" stroke="#fde047" stroke-width="3" stroke-linecap="round"/>
+
+  <!-- Ampolleta / Foco incandescente -->
+  <g filter="url(#bulbDropGlow)">
+    <!-- Vidrio redondeado del foco -->
+    <path d="M 62 70 
+             C 52 64 46 54 46 42 
+             C 46 23 61 8 80 8 
+             C 99 8 114 23 114 42 
+             C 114 54 108 64 98 70 
+             L 94 80 L 66 80 Z" 
+          fill="url(#bulbGlowGrad)"/>
+
+    <!-- Filamento interior cálido -->
+    <path d="M 72 58 L 74 38 L 80 44 L 86 38 L 88 58" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>
+
+    <!-- Casquillo metálico / rosca -->
+    <rect x="68" y="80" width="24" height="4" rx="2" fill="#94a3b8"/>
+    <rect x="70" y="86" width="20" height="4" rx="2" fill="#64748b"/>
+    <path d="M 72 90 L 88 90 L 84 95 L 76 95 Z" fill="#475569"/>
+  </g>
+
+  <!-- Montículo de tierra fértil abajo -->
+  <ellipse cx="80" cy="144" rx="46" ry="12" fill="#451a03"/>
+  <ellipse cx="80" cy="144" rx="36" ry="8" fill="#78350f"/>
+  <circle cx="56" cy="146" r="3" fill="#92400e"/>
+  <circle cx="98" cy="145" r="2.5" fill="#92400e"/>
+  <circle cx="70" cy="148" r="2" fill="#b45309"/>
+
+  <!-- Pequeña planta / brote germinando con dos hojas -->
+  <!-- Tallo verde -->
+  <path d="M 80 142 C 80 130 80 118 80 110" fill="none" stroke="#22c55e" stroke-width="3.5" stroke-linecap="round"/>
+  
+  <!-- Hoja izquierda brotando -->
+  <path d="M 80 120 C 64 116 56 100 66 94 C 74 102 78 112 80 120 Z" fill="url(#sproutGrad)"/>
+  
+  <!-- Hoja derecha brotando -->
+  <path d="M 80 114 C 96 110 104 94 94 88 C 86 96 82 106 80 114 Z" fill="url(#sproutGrad)"/>
+
+  <!-- Brillos dorados alrededor del brote -->
+  <circle cx="64" cy="126" r="2" fill="#fef08a"/>
+  <circle cx="96" cy="122" r="2" fill="#fef08a"/>
+</svg>

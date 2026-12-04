@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 180" width="100%" height="100%">
+  <defs>
+    <linearGradient id="tankBlue" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="40%" stop-color="#0284c7"/>
+      <stop offset="100%" stop-color="#0369a1"/>
+    </linearGradient>
+    <linearGradient id="capCyan" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#7dd3fc"/>
+      <stop offset="50%" stop-color="#0ea5e9"/>
+      <stop offset="100%" stop-color="#0369a1"/>
+    </linearGradient>
+    <linearGradient id="bgLeafSprayer" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4ade80"/>
+      <stop offset="100%" stop-color="#15803d"/>
+    </linearGradient>
+    <filter id="tankDropShadow" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#000" flood-opacity="0.5"/>
+    </filter>
+  </defs>
+
+  <!-- Hojas verdes detrás de la mochila -->
+  <g opacity="0.9">
+    <path d="M 22 140 C 6 110 18 80 34 94 C 34 116 28 132 22 140 Z" fill="url(#bgLeafSprayer)"/>
+    <path d="M 138 140 C 154 110 142 80 126 94 C 126 116 132 132 138 140 Z" fill="url(#bgLeafSprayer)"/>
+  </g>
+
+  <!-- Sombra en la base -->
+  <ellipse cx="80" cy="168" rx="48" ry="8" fill="rgba(0,0,0,0.4)"/>
+
+  <!-- Manguera negra flexible -->
+  <path d="M 112 144 C 135 155 145 130 140 100 L 142 60" fill="none" stroke="#1e293b" stroke-width="5" stroke-linecap="round"/>
+  <!-- Lanza pulverizadora con boquilla -->
+  <line x1="142" y1="90" x2="148" y2="40" stroke="#cbd5e1" stroke-width="3" stroke-linecap="round"/>
+  <circle x="149" y="38" r="4" fill="#eab308"/>
+
+  <!-- Correas / arnés -->
+  <rect x="42" y="55" width="8" height="85" rx="3" fill="#334155"/>
+  <rect x="110" y="55" width="8" height="85" rx="3" fill="#334155"/>
+
+  <!-- Tapa superior del tanque -->
+  <rect x="66" y="24" width="28" height="14" rx="3" fill="url(#capCyan)" filter="url(#tankDropShadow)"/>
+  <line x1="72" y1="26" x2="72" y2="36" stroke="#075985" stroke-width="2"/>
+  <line x1="80" y1="26" x2="80" y2="36" stroke="#075985" stroke-width="2"/>
+  <line x1="88" y1="26" x2="88" y2="36" stroke="#075985" stroke-width="2"/>
+
+  <!-- Cuerpo principal de la mochila (tanque azul ergonómico) -->
+  <rect x="46" y="38" width="68" height="114" rx="16" fill="url(#tankBlue)" filter="url(#tankDropShadow)"/>
+
+  <!-- Reflejo curvo blanco sobre el tanque -->
+  <path d="M 52 50 C 52 46 64 44 72 44 L 72 144 C 64 144 52 140 52 136 Z" fill="#ffffff" opacity="0.25"/>
+
+  <!-- Base / soporte inferior verde de la mochila -->
+  <rect x="44" y="146" width="72" height="14" rx="5" fill="#15803d"/>
+  <line x1="48" y1="152" x2="112" y2="152" stroke="#22c55e" stroke-width="2"/>
+
+  <!-- Etiqueta central AgroVida / Modelo -->
+  <rect x="58" y="74" width="44" height="26" rx="4" fill="rgba(255,255,255,0.95)"/>
+  <rect x="64" y="80" width="32" height="6" rx="2" fill="#0284c7"/>
+  <line x1="66" y1="92" x2="94" y2="92" stroke="#0ea5e9" stroke-width="2"/>
+</svg>

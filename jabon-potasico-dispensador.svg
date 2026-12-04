@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 180" width="100%" height="100%">
+  <defs>
+    <linearGradient id="soapBottleGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fbcfe8"/>
+      <stop offset="40%" stop-color="#f472b6"/>
+      <stop offset="100%" stop-color="#db2777"/>
+    </linearGradient>
+    <linearGradient id="pumpWhiteGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="60%" stop-color="#f1f5f9"/>
+      <stop offset="100%" stop-color="#cbd5e1"/>
+    </linearGradient>
+    <linearGradient id="soapLeafGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4ade80"/>
+      <stop offset="100%" stop-color="#16a34a"/>
+    </linearGradient>
+    <filter id="soapDropShadow" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="5" stdDeviation="5" flood-color="#db2777" flood-opacity="0.35"/>
+    </filter>
+  </defs>
+
+  <!-- Hojas verdes en la base -->
+  <g opacity="0.95">
+    <path d="M 24 156 C 8 134 16 112 34 122 C 40 128 38 148 24 156 Z" fill="url(#soapLeafGrad)"/>
+    <path d="M 136 156 C 152 134 144 112 126 122 C 120 128 122 148 136 156 Z" fill="url(#soapLeafGrad)"/>
+  </g>
+
+  <!-- Sombra en la base -->
+  <ellipse cx="80" cy="166" rx="42" ry="7" fill="rgba(0,0,0,0.35)"/>
+
+  <!-- Cabezal dispensador (Pump / Pico vertedor) -->
+  <path d="M 52 26 C 52 22 56 18 60 18 L 84 18 C 88 18 90 20 90 24 L 90 28 L 52 28 Z" fill="url(#pumpWhiteGrad)" filter="url(#soapDropShadow)"/>
+  <!-- Pico curvo dispensador hacia la izquierda -->
+  <path d="M 54 22 L 36 28 C 32 30 32 34 36 36 L 54 34 Z" fill="url(#pumpWhiteGrad)"/>
+  <!-- Tubo vertical de pulsador -->
+  <rect x="74" y="28" width="12" height="20" fill="url(#pumpWhiteGrad)"/>
+  <!-- Rosca del cuello de la botella -->
+  <rect x="66" y="48" width="28" height="14" rx="3" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <line x1="68" y1="52" x2="92" y2="52" stroke="#e2e8f0" stroke-width="1.5"/>
+  <line x1="68" y1="57" x2="92" y2="57" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <!-- Cuello cónico -->
+  <path d="M 66 62 L 94 62 L 108 78 L 52 78 Z" fill="url(#soapBottleGrad)"/>
+
+  <!-- Cuerpo redondeado de la botella -->
+  <rect x="46" y="74" width="68" height="84" rx="20" fill="url(#soapBottleGrad)" filter="url(#soapDropShadow)"/>
+
+  <!-- Etiqueta central blanca con emblema -->
+  <rect x="58" y="94" width="44" height="48" rx="8" fill="#ffffff" opacity="0.95"/>
+  <!-- Emblema de gota/flor en la etiqueta -->
+  <circle cx="80" cy="116" r="14" fill="#fdf2f8"/>
+  <path d="M 80 106 C 76 112 72 118 72 122 C 72 126 75.5 129 80 129 C 84.5 129 88 126 88 122 C 88 118 84 112 80 106 Z" fill="#db2777"/>
+  <line x1="80" y1="120" x2="80" y2="126" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round"/>
+
+  <!-- Reflejo de brillo vertical en el frasco -->
+  <path d="M 52 82 C 54 82 56 148 54 148 C 50 148 48 84 52 82 Z" fill="#ffffff" opacity="0.5"/>
+</svg>

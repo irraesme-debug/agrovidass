@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" width="100%" height="100%">
+  <defs>
+    <radialGradient id="skyFieldGlow" cx="50%" cy="30%" r="60%">
+      <stop offset="0%" stop-color="#bae6fd" stop-opacity="0.4"/>
+      <stop offset="60%" stop-color="#0284c7" stop-opacity="0.1"/>
+      <stop offset="100%" stop-color="#0369a1" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="soilLayerGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#78350f"/>
+      <stop offset="35%" stop-color="#451a03"/>
+      <stop offset="100%" stop-color="#1c0a00"/>
+    </linearGradient>
+    <linearGradient id="cornSproutGrad1" x1="0%" y1="100%" x2="0%" y2="0%">
+      <stop offset="0%" stop-color="#15803d"/>
+      <stop offset="50%" stop-color="#22c55e"/>
+      <stop offset="100%" stop-color="#86efac"/>
+    </linearGradient>
+    <linearGradient id="cornSproutGrad2" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#166534"/>
+      <stop offset="60%" stop-color="#4ade80"/>
+      <stop offset="100%" stop-color="#bbf7d0"/>
+    </linearGradient>
+    <filter id="sproutShadow" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#000" flood-opacity="0.45"/>
+    </filter>
+  </defs>
+
+  <!-- Resplandor del cielo andino al fondo -->
+  <circle cx="120" cy="80" r="100" fill="url(#skyFieldGlow)"/>
+
+  <!-- Montículo de suelo franco fértil y mullido -->
+  <ellipse cx="120" cy="155" rx="105" ry="24" fill="url(#soilLayerGrad)"/>
+  <ellipse cx="120" cy="152" rx="85" ry="17" fill="#5c2607"/>
+  <circle cx="85" cy="154" r="5" fill="#92400e"/>
+  <circle cx="150" cy="156" r="4.5" fill="#92400e"/>
+  <circle cx="110" cy="159" r="4" fill="#b45309"/>
+  <circle cx="135" cy="152" r="3.5" fill="#78350f"/>
+  <circle cx="65" cy="156" r="3" fill="#b45309"/>
+  <circle cx="175" cy="155" r="3" fill="#b45309"/>
+
+  <!-- Planta de maíz vigorosa / Brote en crecimiento -->
+  <g filter="url(#sproutShadow)">
+    <!-- Tallo central vigoroso -->
+    <path d="M 116 150 C 117 125 118 95 120 70 C 122 95 123 125 124 150 Z" fill="#15803d"/>
+
+    <!-- Hoja curvada hacia la izquierda (hoja inferior) -->
+    <path d="M 118 135 C 90 135 60 120 40 98 C 65 102 95 115 118 126 Z" fill="url(#cornSproutGrad1)"/>
+    <path d="M 118 135 C 90 135 60 120 40 98" stroke="#86efac" stroke-width="1.5" fill="none" opacity="0.7"/>
+
+    <!-- Hoja curvada hacia la derecha (hoja inferior) -->
+    <path d="M 122 135 C 150 135 180 120 200 98 C 175 102 145 115 122 126 Z" fill="url(#cornSproutGrad1)"/>
+    <path d="M 122 135 C 150 135 180 120 200 98" stroke="#86efac" stroke-width="1.5" fill="none" opacity="0.7"/>
+
+    <!-- Hoja arqueada media izquierda -->
+    <path d="M 119 110 C 95 100 68 75 52 50 C 78 58 102 80 119 100 Z" fill="url(#cornSproutGrad2)"/>
+    <path d="M 119 110 C 95 100 68 75 52 50" stroke="#bbf7d0" stroke-width="1.5" fill="none" opacity="0.8"/>
+
+    <!-- Hoja arqueada media derecha -->
+    <path d="M 121 110 C 145 100 172 75 188 50 C 162 58 138 80 121 100 Z" fill="url(#cornSproutGrad2)"/>
+    <path d="M 121 110 C 145 100 172 75 188 50" stroke="#bbf7d0" stroke-width="1.5" fill="none" opacity="0.8"/>
+
+    <!-- Cogollo / Brote central vertical apical -->
+    <path d="M 118 85 C 114 60 110 35 118 12 C 124 35 122 60 122 85 Z" fill="url(#cornSproutGrad1)"/>
+    <path d="M 120 85 C 122 60 128 35 130 18 C 126 38 122 60 120 85 Z" fill="url(#cornSproutGrad2)"/>
+  </g>
+</svg>

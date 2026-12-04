@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100%" height="100%">
+  <defs>
+    <linearGradient id="leafGradIcon" x1="0%" y1="100%" x2="0%" y2="0%">
+      <stop offset="0%" stop-color="#15803d"/>
+      <stop offset="60%" stop-color="#22c55e"/>
+      <stop offset="100%" stop-color="#86efac"/>
+    </linearGradient>
+    <radialGradient id="soilGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#78350f"/>
+      <stop offset="100%" stop-color="#451a03"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Montículo de tierra -->
+  <ellipse cx="50" cy="85" rx="36" ry="9" fill="url(#soilGlow)"/>
+  <circle cx="34" cy="86" r="2.5" fill="#92400e"/>
+  <circle cx="62" cy="85" r="2.5" fill="#92400e"/>
+  <circle cx="48" cy="87" r="2" fill="#b45309"/>
+
+  <!-- Tallo central -->
+  <path d="M 50 84 C 50 65 50 48 50 36" stroke="#22c55e" stroke-width="4.5" stroke-linecap="round"/>
+
+  <!-- Hoja izquierda grande extendida -->
+  <path d="M 50 56 C 26 54 12 36 24 24 C 36 34 46 48 50 56 Z" fill="url(#leafGradIcon)"/>
+
+  <!-- Hoja derecha grande extendida -->
+  <path d="M 50 50 C 74 48 88 30 76 18 C 64 28 54 42 50 50 Z" fill="url(#leafGradIcon)"/>
+
+  <!-- Pequeño brote apical superior -->
+  <path d="M 50 36 C 45 24 48 14 50 8 C 52 14 55 24 50 36 Z" fill="#86efac"/>
+</svg>

@@ -1,0 +1,2933 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AgroVida - Cultiva mejor, cosecha con confianza</title>
+  
+  <!-- Favicon e Iconos -->
+  <link rel="icon" type="image/svg+xml" href="img/logo.svg">
+  
+  <!-- Hojas de Estilos -->
+  <link rel="stylesheet" href="css/styles.css">
+  
+  <!-- Librerías de la base de datos y autenticación -->
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+</head>
+<body>
+
+  <!-- ====================================================================
+       PORTAL DE ACCESO Y AUTENTICACIÓN (Pantalla antes de entrar y al cerrar sesión)
+       ==================================================================== -->
+  <div class="auth-portal-screen" id="auth-portal-screen">
+    <div class="auth-portal-layout">
+
+      <!-- Lado izquierdo: bienvenida -->
+      <div class="auth-hero">
+        <div class="auth-hero-badge">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="#4ade80"><path d="M4 18C4 9 11 4 20 4c0 9-5 15-14 15-1 0-2-.5-2-1zm4-1c4-3 7-6 9-11-5 1-8 4-9 11z"/></svg>
+          AgroVida Oficial - Campo Peruano
+        </div>
+        <h1 class="auth-hero-title">¡Bienvenidos a<br><span>AgroVida!</span></h1>
+        <div class="auth-hero-line"></div>
+        <p class="auth-hero-sub">Plataforma agrícola para cuidar tus parcelas y maximizar tus cosechas.</p>
+
+        <div class="auth-feature-list">
+          <div class="auth-feature">
+            <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22v-9"/><path d="M12 13C12 9 9 6 5 6c0 4 3 7 7 7z"/><path d="M12 13c0-4 3-7 7-7 0 4-3 7-7 7z"/><path d="M8 22h8"/></svg>
+            <div><strong>Mis Cultivos</strong><span>Seguimiento de siembras y estado fitosanitario</span></div>
+          </div>
+          <div class="auth-feature">
+            <svg width="38" height="38" viewBox="0 0 24 24" fill="#4ade80"><path d="M9 3 7.2 5H4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.2L15 3H9zm3 15a5 5 0 1 1 0-10 5 5 0 0 1 0 10zm0-2a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/></svg>
+            <div><strong>Cámara en Vivo</strong><span>Diagnóstico inmediato de plagas y hongos</span></div>
+          </div>
+          <div class="auth-feature">
+            <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg>
+            <div><strong>Biblioteca Agrícola</strong><span>Manuales para Papa, Choclo, Haba, Arvejas y Quinua</span></div>
+          </div>
+        </div>
+
+        <p class="auth-hero-quote">Porque tu esfuerzo en la tierra<br>también merece el mejor cuidado.</p>
+      </div>
+
+      <!-- Lado derecho: formularios -->
+      <div class="auth-card">
+        <div class="auth-card-logo">
+          <img src="img/logo.svg" alt="AgroVida">
+        </div>
+
+        <div class="auth-tabs">
+          <button type="button" class="auth-tab-btn active" data-tab="login">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z"/></svg>
+            Iniciar sesión
+          </button>
+          <button type="button" class="auth-tab-btn" data-tab="register">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="10" cy="8" r="4"/><path d="M2 21c0-4.4 3.6-7 8-7 1.5 0 2.8.3 4 .9V21z"/><path d="M19 12v3h3v2h-3v3h-2v-3h-3v-2h3v-3z"/></svg>
+            Crear cuenta
+          </button>
+        </div>
+
+        <div class="auth-message hidden" id="auth-message" role="alert"></div>
+
+        <!-- Iniciar sesión -->
+        <div class="auth-panel active" id="auth-panel-login">
+          <form id="portal-form-login" autocomplete="off">
+            <div class="auth-field">
+              <svg class="auth-field-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+              <input type="email" id="portal-login-email" placeholder="Correo electrónico" autocomplete="off" value="" required>
+            </div>
+            <div class="auth-field">
+              <svg class="auth-field-icon" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M17 9V7a5 5 0 0 0-10 0v2H5v12h14V9zm-8-2a3 3 0 0 1 6 0v2H9z"/></svg>
+              <input type="password" id="portal-login-password" placeholder="Contraseña" autocomplete="new-password" value="" required>
+              <button type="button" class="toggle-password" data-target="portal-login-password" aria-label="Mostrar contraseña">
+                <svg class="eye-off" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 3l18 18"/><path d="M10.6 6.1A10 10 0 0 1 12 6c6 0 10 6 10 6a17 17 0 0 1-3.2 3.7M6.6 6.7A17 17 0 0 0 2 12s4 6 10 6a9.7 9.7 0 0 0 4-.9"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>
+                <svg class="eye-on" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+
+            <div class="auth-row">
+              <label class="auth-check"><input type="checkbox" id="portal-remember"> Recordar mi cuenta</label>
+              <a href="#" id="link-forgot-password" class="auth-link">¿Olvidaste tu contraseña?</a>
+            </div>
+
+            <button type="submit" class="auth-btn-primary">Ingresar a mi campo <span aria-hidden="true">→</span></button>
+          </form>
+
+          <p class="auth-foot">¿No tienes cuenta? <a href="#" class="auth-link-strong" data-auth-go="register">Regístrate aquí</a></p>
+        </div>
+
+        <!-- Crear cuenta -->
+        <div class="auth-panel" id="auth-panel-register">
+          <form id="portal-form-register">
+            <div class="auth-field">
+              <svg class="auth-field-icon" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.400 3.600-7 8-7s8 2.600 8 7z"/></svg>
+              <input type="text" id="portal-reg-name" placeholder="Nombre y apellidos" autocomplete="name" required>
+            </div>
+            <div class="auth-field">
+              <svg class="auth-field-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+              <input type="email" id="portal-reg-email" placeholder="Correo electrónico" autocomplete="email" required>
+            </div>
+            <div class="auth-field">
+              <svg class="auth-field-icon" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a7 7 0 0 0-7 7c0 5.200 7 13 7 13s7-7.800 7-13a7 7 0 0 0-7-7zm0 9.500A2.500 2.500 0 1 1 12 6.500a2.500 2.500 0 0 1 0 5z"/></svg>
+              <input type="text" id="portal-reg-location" placeholder="Ubicación o Valle (ej. Valle del Mantaro)" autocomplete="address-level1">
+            </div>
+            <div class="auth-grid-2">
+              <div class="auth-field">
+                <svg class="auth-field-icon" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M17 9V7a5 5 0 0 0-10 0v2H5v12h14V9zm-8-2a3 3 0 0 1 6 0v2H9z"/></svg>
+                <input type="password" id="portal-reg-pass" placeholder="Contraseña" minlength="6" autocomplete="new-password" required>
+              </div>
+              <div class="auth-field">
+                <svg class="auth-field-icon" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M17 9V7a5 5 0 0 0-10 0v2H5v12h14V9zm-8-2a3 3 0 0 1 6 0v2H9z"/></svg>
+                <input type="password" id="portal-reg-pass-confirm" placeholder="Confirmar" minlength="6" autocomplete="new-password" required>
+              </div>
+            </div>
+            <button type="submit" class="auth-btn-primary">Crear mi cuenta <span aria-hidden="true">→</span></button>
+          </form>
+
+          <p class="auth-foot">¿Ya tienes cuenta? <a href="#" class="auth-link-strong" data-auth-go="login">Inicia sesión</a></p>
+        </div>
+
+        <!-- Administrador -->
+        <div class="auth-panel" id="auth-panel-admin">
+          <div class="auth-admin-note" style="background: rgba(34,197,94,0.12); border: 1px solid rgba(34,197,94,0.3); border-radius: 12px; padding: 12px 14px; margin-bottom: 16px;">
+            <div style="display:flex; align-items:center; gap:8px; color:#22c55e; font-weight:700; margin-bottom:4px;">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 4 5v6c0 5 3.400 9.700 8 11 4.600-1.300 8-6 8-11V5zm-1.200 14.200L7.400 12.800l1.400-1.400 2 2 4.400-4.400 1.400 1.400z"/></svg>
+              <span>Acceso de Administrador AgroVida</span>
+            </div>
+            <p style="font-size:0.82rem; color:#cbd5e1; margin:0;">
+              Credenciales de acceso: <strong style="color:#ffffff;">admin@agrovida.com</strong> / <strong style="color:#ffffff;">admin123</strong>
+            </p>
+          </div>
+          <form id="portal-form-admin">
+            <div class="auth-field">
+              <svg class="auth-field-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+              <input type="email" id="portal-admin-email" value="admin@agrovida.com" placeholder="Correo de administrador" autocomplete="username" required>
+            </div>
+            <div class="auth-field">
+              <svg class="auth-field-icon" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M17 9V7a5 5 0 0 0-10 0v2H5v12h14V9zm-8-2a3 3 0 0 1 6 0v2H9z"/></svg>
+              <input type="password" id="portal-admin-password" value="admin123" placeholder="Contraseña" autocomplete="current-password" required>
+              <button type="button" class="toggle-password" data-target="portal-admin-password" aria-label="Mostrar contraseña">
+                <svg class="eye-off" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 3l18 18"/><path d="M10.6 6.1A10 10 0 0 1 12 6c6 0 10 6 10 6a17 17 0 0 1-3.2 3.7M6.6 6.7A17 17 0 0 0 2 12s4 6 10 6a9.7 9.7 0 0 0 4-.9"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>
+                <svg class="eye-on" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+            <button type="submit" class="auth-btn-primary">Ingresar al panel <span aria-hidden="true">→</span></button>
+          </form>
+          <p class="auth-foot"><a href="#" class="auth-link-strong" data-auth-go="login">← Volver a iniciar sesión</a></p>
+        </div>
+
+        <div class="auth-wave"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       APLICACIÓN PRINCIPAL (Visible tras iniciar sesión)
+       ==================================================================== -->
+  <div class="app-container" id="app-main-layout" style="display: none;">
+
+    <!-- MENÚ LATERAL (SIDEBAR) -->
+    <aside class="sidebar" id="main-sidebar">
+      <div class="sidebar-header">
+        <a href="#" class="brand-link" data-screen="inicio">
+          <img src="img/logo.svg" alt="AgroVida" class="brand-logo-img">
+        </a>
+      </div>
+
+      <nav class="sidebar-nav">
+        <!-- ====== MENÚ DE AGRICULTOR / USUARIO ====== -->
+        <div id="sidebar-farmer-section" style="display: flex; flex-direction: column; gap: 4px; width: 100%;">
+          <!-- 1: Inicio -->
+          <button class="sidebar-nav-item active nav-item-farmer" data-screen="inicio">
+            <span class="nav-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                <polyline points="9 22 9 12 15 12 15 22"></polyline>
+              </svg>
+            </span>
+            <span>Inicio</span>
+          </button>
+
+          <!-- 2: Mis Cultivos -->
+          <button class="sidebar-nav-item nav-item-farmer" data-screen="cultivos">
+            <span class="nav-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 2a10 10 0 0 1 10 10c0 5.523-4.477 10-10 10S2 17.523 2 12A10 10 0 0 1 12 2z"></path>
+                <path d="M12 6v6l4 2"></path>
+                <path d="M7 16c2-4 5-6 9-6"></path>
+              </svg>
+            </span>
+            <span>Mis cultivos</span>
+          </button>
+
+          <!-- 3: Analizar Planta (Cámara e IA) -->
+          <button class="sidebar-nav-item nav-item-farmer" data-screen="analizar">
+            <span class="nav-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                <circle cx="12" cy="13" r="4"></circle>
+              </svg>
+            </span>
+            <span>Analizar planta</span>
+          </button>
+
+          <!-- 4: Enfermedades -->
+          <button class="sidebar-nav-item nav-item-farmer" data-screen="enfermedades">
+            <span class="nav-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                <line x1="12" y1="8" x2="12" y2="14"></line>
+                <line x1="9" y1="11" x2="15" y2="11"></line>
+              </svg>
+            </span>
+            <span>Enfermedades</span>
+          </button>
+
+          <!-- 5: Historial -->
+          <button class="sidebar-nav-item nav-item-farmer" data-screen="historial">
+            <span class="nav-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"></circle>
+                <polyline points="12 6 12 12 16 14"></polyline>
+              </svg>
+            </span>
+            <span>Historial</span>
+          </button>
+
+          <!-- 6: Biblioteca Agrícola -->
+          <button class="sidebar-nav-item nav-item-farmer" data-screen="biblioteca">
+            <span class="nav-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+                <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+              </svg>
+            </span>
+            <span>Biblioteca agrícola</span>
+          </button>
+
+          <!-- 7: Mi Perfil -->
+          <button class="sidebar-nav-item nav-item-farmer" data-screen="perfil">
+            <span class="nav-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                <circle cx="12" cy="7" r="4"></circle>
+              </svg>
+            </span>
+            <span>Mi perfil</span>
+          </button>
+          <!-- 8: Calculadora de dosis -->
+          <button class="sidebar-nav-item nav-item-farmer" data-screen="calculadora">
+            <span class="nav-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="4" y="2" width="16" height="20" rx="2"></rect>
+                <line x1="8" y1="6" x2="16" y2="6"></line>
+                <line x1="16" y1="14" x2="16" y2="18"></line>
+                <path d="M16 10h.01"></path>
+                <path d="M12 10h.01"></path>
+                <path d="M8 10h.01"></path>
+                <path d="M12 14h.01"></path>
+                <path d="M8 14h.01"></path>
+                <path d="M12 18h.01"></path>
+                <path d="M8 18h.01"></path>
+              </svg>
+            </span>
+            <span>Calculadora de dosis</span>
+          </button>
+
+
+        </div>
+
+        <!-- ====== MENÚ EXCLUSIVO DE ADMINISTRADOR ====== -->
+        <div id="sidebar-admin-section" style="display: none; flex-direction: column; gap: 4px; width: 100%;">
+          <div style="padding: 6px 14px 4px; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.5px; color: #86efac; font-weight: 700;">
+            Gestión AgroVida
+          </div>
+          <button class="sidebar-nav-item active" data-screen="admin" data-admin-tab="metricas">
+            <span class="nav-icon">📊</span>
+            <span>Panel y Métricas</span>
+          </button>
+          <button class="sidebar-nav-item" data-screen="admin" data-admin-tab="usuarios">
+            <span class="nav-icon">👥</span>
+            <span>Gestión de Usuarios</span>
+          </button>
+          <button class="sidebar-nav-item" data-screen="admin" data-admin-tab="enfermedades">
+            <span class="nav-icon">🛡️</span>
+            <span>Catálogo Enfermedades</span>
+          </button>
+          <button class="sidebar-nav-item" data-screen="admin" data-admin-tab="insumos">
+            <span class="nav-icon">🧪</span>
+            <span>Fertilizantes e Insumos</span>
+          </button>
+          <button class="sidebar-nav-item" data-screen="admin" data-admin-tab="cultivos">
+            <span class="nav-icon">🌱</span>
+            <span>Supervisar Cultivos</span>
+          </button>
+          <button class="sidebar-nav-item" data-screen="admin" data-admin-tab="historial">
+            <span class="nav-icon">📋</span>
+            <span>Fotos y Auditoría</span>
+          </button>
+          <button class="sidebar-nav-item" data-screen="analizar">
+            <span class="nav-icon">🔬</span>
+            <span>Diagnóstico IA con Cámara</span>
+          </button>
+          <button class="sidebar-nav-item" data-screen="admin" data-admin-tab="reportes">
+            <span class="nav-icon">📈</span>
+            <span>Reportes</span>
+          </button>
+        </div>
+
+        <!-- Cerrar Sesión -->
+        <button class="sidebar-nav-item item-logout btn-logout-action">
+          <span class="nav-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+              <polyline points="16 17 21 12 16 7"></polyline>
+              <line x1="21" y1="12" x2="9" y2="12"></line>
+            </svg>
+          </span>
+          <span>Cerrar sesión</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-motto-widget">
+          <img src="img/cultivos/hoja-sana.jpg" alt="Cultivos sanos" onerror="this.src='img/cultivos/papa.jpg'">
+          <p>"Cultivos sanos, campo productivo"</p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- CONTENEDOR DERECHO -->
+    <div class="main-wrapper">
+      
+      <!-- BARRA SUPERIOR (TOPBAR) -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="mobile-menu-btn" id="btn-mobile-burger" aria-label="Abrir menú">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
+
+          <div class="search-box">
+            <span class="search-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+            </span>
+            <input type="text" id="global-search-input" placeholder="Buscar cultivos, enfermedades, guías...">
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <!-- Indicador Administrador -->
+          <span id="topbar-admin-badge" style="display: none;"></span>
+
+          <!-- Notificaciones -->
+          <div class="notifications-wrapper">
+            <button class="topbar-icon-btn" id="btn-top-notifications" title="Notificaciones agrícolas">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+              </svg>
+              <span class="notification-badge" id="notifications-count-badge">2</span>
+            </button>
+
+            <div class="notifications-dropdown" id="notifications-dropdown">
+              <div class="notifications-dropdown-header">
+                <strong>Notificaciones agrícolas</strong>
+                <span class="badge-healthy status-badge">Al día</span>
+              </div>
+              <div class="notifications-list" id="notifications-list">
+                <!-- Se llena dinámicamente -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Chip de Perfil con Menú Desplegable -->
+          <div class="user-dropdown-wrapper" style="position: relative;">
+            <div class="user-profile-chip" id="btn-topbar-user-chip" title="Opciones de cuenta" style="cursor: pointer;">
+              <img src="img/farmer-avatar.jpg" alt="Avatar" class="topbar-avatar user-avatar-display">
+              <span class="user-name-display">Juan Pérez</span>
+              <span class="chip-arrow">▾</span>
+            </div>
+
+            <div class="user-menu-dropdown hidden" id="topbar-user-dropdown">
+              <div class="user-menu-header">
+                <strong class="user-name-display" style="color: #ffffff; display: block; font-size: 0.92rem;">Juan Pérez</strong>
+                <span class="user-email-display" style="color: #86efac; font-size: 0.78rem; display: block; word-break: break-all;"></span>
+              </div>
+              <div class="user-menu-divider"></div>
+              <button type="button" class="user-menu-item" data-screen="perfil">
+                <span>👤</span> <span>Mi perfil</span>
+              </button>
+              <button type="button" class="user-menu-item" id="btn-topbar-cambiar-cuenta">
+                <span>🔄</span> <span>Cambiar de cuenta</span>
+              </button>
+              <button type="button" class="user-menu-item btn-logout-action" style="color: #f87171;">
+                <span>🚪</span> <span>Cerrar sesión</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- CONTENIDO DE PANTALLAS -->
+      <main class="app-main-content">
+
+        <!-- ================================================================
+             PANTALLA 1: INICIO (DASHBOARD)
+             ================================================================ -->
+        <section id="screen-inicio" class="screen-content active">
+          <div class="section-header-row">
+            <div class="section-pill-title">
+              <span class="pill-icon">🌿</span>
+              <span>Inicio</span>
+            </div>
+          </div>
+
+          <div class="inicio-grid-layout">
+            <div class="inicio-left-col">
+              
+              <!-- Banner Hero Cyber-Glass (Imagen 2) -->
+              <div class="inicio-hero-cyber">
+                <div class="hero-leaves-icon">🍃</div>
+                <h1>¡Bienvenido a AgroVida!</h1>
+                <p>Cuida tus plantas, previene enfermedades y monitorea el crecimiento de tus parcelas.</p>
+                <button class="btn btn-analizar-hero-cyber" data-screen="analizar">
+                  <span>🍃</span> Analizar una planta →
+                </button>
+              </div>
+
+              <!-- Mis Accesos Rápidos (3 Tarjetas Grandes - Imagen 2) -->
+              <div class="quick-access-section">
+                <h3 style="color: #ffffff; font-size: 1.15rem; margin-bottom: 16px;">
+                  <span style="color: #22c55e;">▦</span> Mis accesos rápidos
+                </h3>
+                <div class="cyber-quick-grid">
+                  <div class="cyber-quick-card" data-screen="cultivos">
+                    <div class="cyber-quick-icon">🌱</div>
+                    <div class="cyber-quick-title">Mis cultivos</div>
+                    <div class="cyber-quick-sub">Gestiona tus cultivos</div>
+                    <div class="cyber-quick-arrow">→</div>
+                  </div>
+                  <div class="cyber-quick-card" data-screen="analizar">
+                    <div class="cyber-quick-icon">📷</div>
+                    <div class="cyber-quick-title">Analizar planta</div>
+                    <div class="cyber-quick-sub">Sube una foto y analiza</div>
+                    <div class="cyber-quick-arrow">→</div>
+                  </div>
+                  <div class="cyber-quick-card" data-screen="enfermedades">
+                    <div class="cyber-quick-icon">🩺</div>
+                    <div class="cyber-quick-title">Enfermedades</div>
+                    <div class="cyber-quick-sub">Conoce y previene</div>
+                    <div class="cyber-quick-arrow">→</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Resumen de Actividad (4 Columnas - Imagen 2) -->
+              <div class="cyber-activity-card">
+                <div class="activity-header">
+                  <span style="color: #22c55e;">📊</span>
+                  <span>Resumen de actividad</span>
+                </div>
+                <div class="activity-stats-grid">
+                  <div class="activity-stat-col">
+                    <span class="activity-stat-icon">🌱</span>
+                    <strong id="inicio-stat-cultivos">0</strong>
+                    <span>Mis cultivos</span>
+                  </div>
+                  <div class="activity-stat-col">
+                    <span class="activity-stat-icon">📷</span>
+                    <strong id="inicio-stat-analisis">0</strong>
+                    <span>Análisis realizados</span>
+                  </div>
+                  <div class="activity-stat-col">
+                    <span class="activity-stat-icon">📄</span>
+                    <strong id="inicio-stat-vistas">25</strong>
+                    <span>Enfermedades catálogo</span>
+                  </div>
+                  <div class="activity-stat-col">
+                    <span class="activity-stat-icon">📅</span>
+                    <span style="font-size: 0.72rem; color: #86efac; font-weight: 700;">Última actividad:</span>
+                    <strong style="font-size: 0.88rem; font-weight: 700; color: #e2e8f0;" id="inicio-stat-fecha">Al día</strong>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+
+            <!-- Columna Derecha (Imagen 2) -->
+            <div class="inicio-right-col">
+              
+              <!-- Consejo del Día -->
+              <div class="advice-card" style="margin-bottom: 20px;">
+                <div class="advice-header" style="color: #fbbf24; font-weight: 700; font-size: 1rem; display: flex; align-items: center; gap: 8px;">
+                  <span>💡</span> Consejo del día
+                </div>
+                <div class="advice-body" style="margin-top: 10px;">
+                  <p style="font-size: 0.9rem; color: #cbd5e1; line-height: 1.45; margin-bottom: 16px;">
+                    Inspecciona tus hojas frecuentemente para detectar signos de plagas o enfermedades a tiempo.
+                  </p>
+                  <button class="btn btn-outline btn-sm btn-block" data-screen="enfermedades" onclick="App.showScreen('enfermedades')">
+                    Ver más consejos →
+                  </button>
+                </div>
+              </div>
+
+              <!-- Estado de tus cultivos (Donut 85% - Imagen 2) -->
+              <div class="cyber-donut-card">
+                <div class="cyber-donut-header">
+                  <span style="color: #22c55e;">✓</span>
+                  <span>Estado de tus cultivos</span>
+                </div>
+                <div class="cyber-donut-content">
+                  <div class="donut-svg-ring">
+                    <svg width="95" height="95" viewBox="0 0 100 100">
+                      <circle cx="50" cy="50" r="40" stroke="rgba(255,255,255,0.08)" stroke-width="12" fill="none"/>
+                      <circle id="health-donut-circle" cx="50" cy="50" r="40" stroke="#22c55e" stroke-width="12" fill="none"
+                              stroke-dasharray="251.32" stroke-dashoffset="251.32" stroke-linecap="round"
+                              transform="rotate(-90 50 50)"/>
+                    </svg>
+                    <span class="donut-center-label" id="health-donut-percentage">0%</span>
+                  </div>
+                  <div class="donut-legend-cyber">
+                    <div class="legend-dot-item"><span class="dot-green"></span> <span>En buen estado</span></div>
+                    <div class="legend-dot-item"><span class="dot-yellow"></span> <span>Con atención</span></div>
+                    <div class="legend-dot-item"><span class="dot-red"></span> <span>En riesgo</span></div>
+                    <div style="font-size: 0.75rem; color: #94a3b8; margin-top: 6px;" id="inicio-cultivos-monitoreados-text">🌱 Cultivos monitoreados: 0</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Brand Promo Card (Imagen 2) -->
+              <div class="card" style="padding: 22px; text-align: center; background: linear-gradient(135deg, rgba(6,30,17,0.95), rgba(4,18,10,0.95)); border: 1px solid rgba(34,197,94,0.3);">
+                <div style="font-size: 2.2rem; filter: drop-shadow(0 0 10px rgba(34,197,94,0.6)); margin-bottom: 6px;">🍃</div>
+                <h4 style="font-size: 1.15rem; font-weight: 800; color: #ffffff; margin-bottom: 4px;">AgroVida</h4>
+                <p style="font-size: 0.85rem; color: #86efac; font-style: italic;">Siempre contigo en el campo</p>
+              </div>
+
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             PANTALLA 2: MIS CULTIVOS
+             ================================================================ -->
+        <section id="screen-cultivos" class="screen-content">
+          <div class="section-header-row">
+            <div class="section-pill-title">
+              <span class="pill-icon">🌱</span>
+              <span>Mis cultivos / Mis productos</span>
+            </div>
+            <button class="btn btn-primary" onclick="CultivosModule.resetForm(); App.showScreen('agregar-cultivo')">
+              + Agregar producto / cultivo
+            </button>
+          </div>
+
+          <div class="table-container">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Cultivo / Producto</th>
+                  <th>Fecha de siembra</th>
+                  <th>Área (m²)</th>
+                  <th>Estado del cultivo</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="tabla-cultivos-body">
+                <!-- Generado dinámicamente -->
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Modal para ver Ficha Completa del Producto / Cultivo -->
+          <div id="modal-detalle-cultivo" class="modal-overlay hidden" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 9999; justify-content: center; align-items: center; padding: 20px;">
+            <div class="card" style="max-width: 620px; width: 100%; max-height: 90vh; overflow-y: auto; background: #061a10; border: 1.5px solid rgba(34, 197, 94, 0.45); border-radius: 20px; padding: 26px 28px; box-shadow: 0 10px 40px rgba(0,0,0,0.85);">
+              <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(34, 197, 94, 0.3); padding-bottom: 12px; margin-bottom: 18px;">
+                <h3 style="font-size: 1.3rem; font-weight: 800; color: #ffffff; margin: 0; display: flex; align-items: center; gap: 8px;">
+                  <span>📋</span> Ficha Técnica del Producto
+                </h3>
+                <button type="button" onclick="CultivosModule.cerrarDetalleCultivo()" style="background: transparent; border: none; color: #94a3b8; font-size: 1.4rem; cursor: pointer;">✕</button>
+              </div>
+              <div id="modal-detalle-cultivo-content">
+                <!-- Contenido dinámico generado por CultivosModule.verDetalleCultivo -->
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             PANTALLA 3: AGREGAR / EDITAR CULTIVO (MIS PRODUCTOS)
+             ================================================================ -->
+        <section id="screen-agregar-cultivo" class="screen-content">
+          <div class="section-header-row">
+            <button class="btn btn-secondary btn-sm" onclick="App.showScreen('cultivos')">
+              ← Volver a Mis Productos
+            </button>
+            <div class="section-pill-title">
+              <span class="pill-icon">🌱</span>
+              <span id="form-cultivo-title">Registrar cultivo / producto</span>
+            </div>
+            <div style="width: 80px;"></div>
+          </div>
+
+          <div class="card form-cultivo-wrapper">
+            <form id="form-agregar-cultivo">
+              <div class="form-crop-grid">
+                
+                <!-- Selector / Cámara de Fotografía y Galería Rápida -->
+                <div class="crop-photo-picker">
+                  <div class="crop-preview-box">
+                    <img src="img/cultivos/arveja.jpg" alt="Previsualización" id="cultivo-foto-preview">
+                  </div>
+                  <input type="file" id="cultivo-foto-input" accept="image/*" class="hidden">
+                  <input type="file" id="cultivo-camera-direct-input" accept="image/*" capture="environment" class="hidden">
+                  <div style="display: flex; gap: 8px; width: 100%;">
+                    <button type="button" class="btn btn-outline btn-sm" style="flex: 1;" onclick="document.getElementById('cultivo-foto-input').click()">
+                      📁 Subir foto
+                    </button>
+                    <button type="button" class="btn btn-secondary btn-sm" style="flex: 1;" onclick="CultivosModule.openCameraForCrop()">
+                      📸 Cámara
+                    </button>
+                  </div>
+                  
+                  
+                  <small style="font-size: 0.72rem; color: var(--text-muted); text-align: center; display: block; margin-top: 6px;">Formatos: JPG, PNG reales (máx. 8MB)</small>
+                </div>
+
+                <div class="crop-fields-col">
+                  <div class="form-group">
+                    <label class="form-label" for="cultivo-nombre">Nombre del cultivo:</label>
+                    <select id="cultivo-nombre" class="form-select" required>
+                      <option value="Papa">Papa (Solanum tuberosum)</option>
+                      <option value="Maíz">Maíz (Zea mays)</option>
+                      <option value="Choclo">Choclo / Maíz choclero</option>
+                      <option value="Frejoles">Frejoles / Frijol (Phaseolus vulgaris)</option>
+                      <option value="Arvejas (Alverja)">Arvejas (Alverja) - Pisum sativum</option>
+                      <option value="Haba">Haba andina (Vicia faba)</option>
+                      <option value="Quinua">Quinua andina (Chenopodium quinoa)</option>
+                    </select>
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label" for="cultivo-fecha">Fecha de siembra:</label>
+                    <input type="date" id="cultivo-fecha" class="form-input" required value="2026-11-17">
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label" for="cultivo-area">Área cultivada (m²):</label>
+                    <input type="number" id="cultivo-area" class="form-input" placeholder="Ej: 1000" min="1" step="any" required value="1000">
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label" for="cultivo-suelo">Tipo de suelo:</label>
+                    <select id="cultivo-suelo" class="form-select">
+                      <option value="Franco equilibrado">Franco equilibrado</option>
+                      <option value="Franco-arenoso">Franco-arenoso</option>
+                      <option value="Franco-arcilloso">Franco-arcilloso</option>
+                      <option value="Arcilloso">Arcilloso</option>
+                      <option value="Arenoso">Arenoso</option>
+                    </select>
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label" for="cultivo-estado">Estado inicial:</label>
+                    <select id="cultivo-estado" class="form-select">
+                      <option value="En tratamiento">En tratamiento (Control fitosanitario)</option>
+                      <option value="Saludable">Saludable (Crecimiento óptimo)</option>
+                      <option value="Listo para cosecha">Listo para cosecha (Ya está maduro)</option>
+                      <option value="Recuperado">Recuperado / Curado</option>
+                      <option value="En revisión">En revisión</option>
+                      <option value="Cosechado">Cosechado (Finalizado)</option>
+                    </select>
+                  </div>
+
+                  <!-- Campos dedicados para Insumo, Formulación y Cantidad aplicada -->
+                  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                    <div class="form-group" style="margin: 0;">
+                      <label class="form-label" for="cultivo-insumo">🧪 Insecticida / Insumo:</label>
+                      <input type="text" id="cultivo-insumo" class="form-input" placeholder="Spinosad 120 SC + Jabón potásico">
+                    </div>
+                    <div class="form-group" style="margin: 0;">
+                      <label class="form-label" for="cultivo-formulacion">🧴 Formulación:</label>
+                      <input type="text" id="cultivo-formulacion" class="form-input" placeholder="Líquido concentrado (Emulsión)">
+                    </div>
+                  </div>
+
+                  <div class="form-group" style="margin-top: 8px;">
+                    <label class="form-label" for="cultivo-cantidad-aplicada">💧 Cantidad que se aplicó:</label>
+                    <input type="text" id="cultivo-cantidad-aplicada" class="form-input" placeholder="40 ml (en 40 Litros de agua / 2 mochilas)">
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label" for="cultivo-observaciones">Observaciones agronómicas:</label>
+                    <textarea id="cultivo-observaciones" class="form-textarea" rows="4" placeholder="Tratamiento fitosanitario aplicado contra Mosquilla de los brotes o &quot;Caracha&quot;. Dosis: 20 ml por 20 litros de agua por mochila (2 recargas, 40 Litros). Tiempo estimado de recuperación: 5 a 7 días (control de plaga)."></textarea>
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-actions-row">
+                <button type="button" class="btn btn-secondary" id="btn-cancelar-cultivo">
+                  Cancelar
+                </button>
+                <button type="submit" class="btn btn-primary">
+                  💾 Guardar cultivo / producto
+                </button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             PANTALLA 4: ANALIZAR PLANTA (Cámara e Inteligencia Artificial)
+             ================================================================ -->
+        <section id="screen-analizar" class="screen-content">
+          <div class="section-header-row">
+            <div class="section-pill-title">
+              <span class="pill-icon">🔍</span>
+              <span>Identificación de problemas en las plantas</span>
+            </div>
+          </div>
+
+          <div class="analizar-layout">
+            <!-- Zona de Carga / Captura con Cámara -->
+            <div class="analizar-upload-box" id="analisis-upload-prompt">
+              <div class="upload-icon">📸</div>
+              <h3 style="margin-bottom: 8px; color: #ffffff; font-weight: 700; font-size: 1.25rem;">Toma o sube una fotografía real</h3>
+              <p style="color: #a7f3d0; font-size: 0.92rem; margin-bottom: 20px;">
+                Captura la hoja, tallo o fruto afectado para identificar la enfermedad
+              </p>
+              
+              <!-- Botones de Acción: Cámara y Archivo -->
+              <div style="display: flex; gap: 12px; flex-wrap: wrap; justify-content: center;">
+                <button class="btn btn-primary" id="btn-activar-camara" type="button">
+                  📸 Tomar foto con la cámara
+                </button>
+                
+                <input type="file" id="analizar-file-input" accept="image/*" class="hidden">
+                <input type="file" id="analizar-camera-direct-input" accept="image/*" capture="environment" class="hidden">
+                
+                <button class="btn btn-secondary" type="button" onclick="document.getElementById('analizar-file-input').click()">
+                  📁 Subir desde galería / archivo
+                </button>
+              </div>
+
+            </div>
+
+            <!-- Vista Previa de Inspección -->
+            <div class="analizar-preview-card hidden" id="analisis-preview-container">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <h4 style="font-weight: 700;">Fotografía a inspeccionar:</h4>
+                <div class="form-group" style="margin-bottom: 0;">
+                  <select id="analisis-crop-select" class="form-select" style="padding: 4px 8px; font-size: 0.82rem;">
+                    <option value="auto" selected>🌱 Detectar automáticamente (Cualquier cultivo)</option>
+                    <option value="Papa">Cultivo: Papa</option>
+                    <option value="Maíz">Cultivo: Maíz</option>
+                    <option value="Choclo">Cultivo: Choclo</option>
+                    <option value="Frejoles">Cultivo: Frejoles</option>
+                    <option value="Arvejas">Cultivo: Arvejas</option>
+                    <option value="Haba">Cultivo: Haba</option>
+                    <option value="Quinua">Cultivo: Quinua</option>
+                  </select>
+                </div>
+              </div>
+
+              <img src="" alt="Hoja a analizar" class="plant-preview-image" id="analisis-img-preview">
+              
+              <div style="display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap;">
+                <button class="btn btn-primary" id="btn-ejecutar-analisis" style="flex: 2; min-width: 170px;">
+                  🔬 Analizar planta con IA
+                </button>
+                <button class="btn btn-outline" style="flex: 1; min-width: 130px; border-color: #22c55e; color: #22c55e;" type="button" onclick="AnalisisModule.triggerRetakePhoto()">
+                  🔄 Volver a tomar
+                </button>
+                <button class="btn btn-danger" id="btn-descartar-foto" style="flex: 1; min-width: 100px;" type="button">
+                  🗑️ Descartar
+                </button>
+              </div>
+
+              <div id="analisis-loader" class="hidden" style="text-align: center; padding: 10px;">
+                <div style="display: inline-block; animation: spin 1s linear infinite; font-size: 1.5rem;">⚙️</div>
+                <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 6px;">Comparando tu foto con las enfermedades del catálogo...</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Resultados del Diagnóstico -->
+          <div class="analysis-results-card hidden" id="analisis-results-container">
+            <div class="result-header-box">
+              <div>
+                <span style="font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700;">Resultado del análisis:</span>
+                <h2 id="resultado-enfermedad-titulo" style="color: #4ade80; font-size: 1.4rem; margin-top: 4px;"></h2>
+              </div>
+              <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 4px;">
+                <span class="status-badge badge-warning" id="resultado-severidad-badge"></span>
+                <small id="resultado-modelo-badge" style="font-size: 0.75rem; color: var(--text-muted);"></small>
+              </div>
+            </div>
+
+            <!-- Sin coincidencia / No es planta -->
+            <div id="analisis-nomatch" class="hidden">
+              <div class="nomatch-box">
+                <img id="resultado-nomatch-foto" src="img/cultivos/hoja-enferma.jpg" alt="Fotografía analizada" style="width: 130px; height: 130px; border-radius: 12px; object-fit: cover; flex-shrink: 0; border: 1px solid rgba(245, 158, 11, 0.4);" onerror="this.src='img/cultivos/hoja-enferma.jpg'">
+                <div>
+                  <h4 id="resultado-nomatch-titulo">Esta foto no coincide con ninguna enfermedad registrada</h4>
+                  <p id="resultado-nomatch-desc">Puede que la planta esté sana o que esa enfermedad aún no esté en el catálogo. Prueba con una foto más cercana y con buena luz de la hoja, tallo o fruto afectado, o revisa el catálogo de enfermedades.</p>
+                  <ul id="resultado-nomatch-observaciones" style="margin-top: 8px; padding-left: 18px; color: #bbf7d0; font-size: 0.84rem; line-height: 1.45;"></ul>
+                </div>
+              </div>
+              <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; flex-wrap: wrap;">
+                <button class="btn btn-primary" id="btn-guardar-nomatch-historial">
+                  📋 Guardar fotografía en historial
+                </button>
+                <button class="btn btn-outline" onclick="App.showScreen('enfermedades')">
+                  Consultar catálogo de enfermedades
+                </button>
+              </div>
+            </div>
+
+            <!-- Con coincidencia (DISEÑO IMAGEN 3) -->
+            <div id="analisis-match-detail">
+              
+              <!-- Banner Superior de Diagnóstico con Éxito -->
+              <div class="diag-header-banner">
+                <div class="diag-status-pill">
+                  <span class="diag-status-icon">✓</span>
+                  <div>
+                    <strong>Diagnóstico realizado con éxito</strong>
+                    <span>Resultado del análisis de la imagen</span>
+                  </div>
+                </div>
+                <div class="diag-date-pill" id="resultado-diag-fecha">
+                  📅 13/11/2026 - 14:30
+                </div>
+              </div>
+
+              <!-- Fila Superior: Detalle y Gráfico de Confianza -->
+              <div class="diag-top-cards">
+                <!-- Tarjeta Izquierda: Datos y Comparación Visual de Hojas -->
+                <div class="diag-card diag-main-card">
+                  <div class="diag-photo-box" style="display: flex; flex-direction: column; gap: 8px;">
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                      <div style="text-align: center;">
+                        <img id="resultado-comp-usuario" src="" alt="Tu fotografía" class="diag-leaf-img" style="width: 100%; height: 115px; object-fit: cover; border-radius: 10px;">
+                        <small style="display: block; margin-top: 4px; color: #86efac; font-size: 0.72rem; font-weight: 700;">Tu foto</small>
+                      </div>
+                      <div style="text-align: center;">
+                        <img id="resultado-comp-referencia-top" src="img/cultivos/hoja-sana.jpg" alt="Referencia" class="diag-leaf-img" style="width: 100%; height: 115px; object-fit: cover; border-radius: 10px; border: 1px solid rgba(74, 222, 128, 0.45);" onerror="this.src='img/cultivos/hoja-enferma.svg'">
+                        <small style="display: block; margin-top: 4px; color: #cbd5e1; font-size: 0.72rem; font-weight: 700;">Referencia</small>
+                      </div>
+                    </div>
+                    <div style="background: rgba(2, 20, 10, 0.7); border: 1px solid rgba(34, 197, 94, 0.25); border-radius: 8px; padding: 6px 8px;">
+                      <div style="display: flex; justify-content: space-between; font-size: 0.72rem; color: #cbd5e1; margin-bottom: 4px;">
+                        <span>Similitud de hoja/imagen</span>
+                        <strong id="resultado-comp-sim-texto" style="color: #4ade80;">92%</strong>
+                      </div>
+                      <div style="height: 6px; border-radius: 999px; background: rgba(255,255,255,0.08); overflow: hidden;">
+                        <div id="resultado-comp-sim-bar" style="height: 100%; width: 92%; background: linear-gradient(90deg, #22c55e, #4ade80); border-radius: 999px;"></div>
+                      </div>
+                      <div id="resultado-comp-veredicto" style="font-size: 0.72rem; color: #bbf7d0; margin-top: 5px; line-height: 1.3;"></div>
+                    </div>
+                  </div>
+                  <div class="diag-main-info">
+                    <div class="diag-title-row">
+                      <span class="diag-leaf-icon" style="font-size: 1.5rem;">🍃</span>
+                      <h3 id="resultado-card-enfermedad-titulo" style="font-size: 1.4rem; font-weight: 800; color: #ffffff;">Roya del Cafeto</h3>
+                    </div>
+                    <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 10px;">
+                      <div class="diag-match-badge" id="resultado-coincidencia-badge" style="margin-bottom: 0;">
+                        Coincidencia: 92.5%
+                      </div>
+                      <span id="resultado-cultivo-badge" style="background: rgba(56, 189, 248, 0.16); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.4); border-radius: 999px; padding: 4px 10px; font-size: 0.78rem; font-weight: 700;">
+                        🌱 Cultivo: Detectado
+                      </span>
+                    </div>
+                    <p class="diag-description" id="resultado-descripcion-text">
+                      Enfermedad fitopatológica que afecta las hojas del cultivo, provocando manchas cloróticas y posterior necrosis foliar.
+                    </p>
+                    <button class="btn btn-outline btn-sm diag-info-btn" id="btn-ver-mas-info-enf" type="button" onclick="App.showScreen('enfermedades')">
+                      📖 Ver más información →
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Tarjeta Derecha: Confianza del Diagnóstico y Gráfico de Tendencia -->
+                <div class="diag-card diag-confidence-card">
+                  <div class="diag-conf-header">
+                    <span style="color: #22c55e;">📈</span>
+                    <h4>Confianza del Diagnóstico</h4>
+                  </div>
+                  <div class="diag-conf-body">
+                    <div class="diag-donut-wrapper">
+                      <svg width="90" height="90" viewBox="0 0 100 100">
+                        <circle cx="50" cy="50" r="40" stroke="rgba(255,255,255,0.08)" stroke-width="10" fill="none"/>
+                        <circle id="diag-donut-circle" cx="50" cy="50" r="40" stroke="#22c55e" stroke-width="10" fill="none"
+                                stroke-dasharray="251.32" stroke-dashoffset="18.8" stroke-linecap="round"
+                                transform="rotate(-90 50 50)"/>
+                      </svg>
+                      <span class="diag-donut-number" id="diag-donut-label">92.5%</span>
+                    </div>
+                    <div class="diag-conf-legend">
+                      <div class="legend-item"><span class="legend-dot green"></span> <span id="legend-enf-nombre">Roya del Cafeto</span></div>
+                      <div class="legend-item"><span class="legend-dot grey"></span> <span>Otras opciones</span></div>
+                    </div>
+                  </div>
+                  <!-- Curva SVG de Confianza -->
+                  <div class="diag-trend-chart">
+                    <div class="chart-y-axis">
+                      <span>100%</span>
+                      <span>75%</span>
+                      <span>50%</span>
+                      <span>25%</span>
+                      <span>0%</span>
+                    </div>
+                    <div class="chart-svg-area">
+                      <svg width="100%" height="75" viewBox="0 0 240 75" preserveAspectRatio="none">
+                        <defs>
+                          <linearGradient id="diagCurveGradient" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#22c55e" stop-opacity="0.45"/>
+                            <stop offset="100%" stop-color="#22c55e" stop-opacity="0"/>
+                          </linearGradient>
+                        </defs>
+                        <path d="M 10 65 Q 60 60 120 35 T 230 12 L 230 75 L 10 75 Z" fill="url(#diagCurveGradient)"/>
+                        <path d="M 10 65 Q 60 60 120 35 T 230 12" fill="none" stroke="#22c55e" stroke-width="3" stroke-linecap="round"/>
+                        <circle cx="10" cy="65" r="3" fill="#22c55e"/>
+                        <circle cx="65" cy="55" r="3" fill="#22c55e"/>
+                        <circle cx="120" cy="35" r="3" fill="#22c55e"/>
+                        <circle cx="175" cy="22" r="3" fill="#22c55e"/>
+                        <circle cx="230" cy="12" r="4.5" fill="#4ade80" stroke="#041209" stroke-width="2"/>
+                      </svg>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Fila Inferior: Grid de 5 Tarjetas (Imagen 3) -->
+              <div class="diag-five-grid">
+                
+                <!-- 1. Síntomas Identificados -->
+                <div class="diag-feature-card">
+                  <div class="dfc-header">
+                    <span style="color: #22c55e;">🩺</span>
+                    <h4>Síntomas Identificados</h4>
+                  </div>
+                  <div class="dfc-content-split">
+                    <ul class="diag-check-list" id="resultado-sintomas-list"></ul>
+                    <div class="dfc-side-img">
+                      <img id="resultado-comp-referencia" src="img/cultivos/hoja-enferma.jpg" alt="Detalle síntomas" onerror="this.src='img/cultivos/hoja-enferma.jpg'">
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 2. Posibles Causas -->
+                <div class="diag-feature-card">
+                  <div class="dfc-header">
+                    <span style="color: #22c55e;">⚙️</span>
+                    <h4>Posibles Causas</h4>
+                  </div>
+                  <div class="dfc-content-split">
+                    <ul class="diag-check-list" id="resultado-causas-list"></ul>
+                    <div class="dfc-side-illustration">
+                      <svg width="55" height="70" viewBox="0 0 60 80" fill="none">
+                        <circle cx="44" cy="20" r="10" fill="#f59e0b"/>
+                        <line x1="44" y1="5" x2="44" y2="2" stroke="#f59e0b" stroke-width="2"/>
+                        <line x1="44" y1="38" x2="44" y2="35" stroke="#f59e0b" stroke-width="2"/>
+                        <line x1="29" y1="20" x2="26" y2="20" stroke="#f59e0b" stroke-width="2"/>
+                        <line x1="59" y1="20" x2="62" y2="20" stroke="#f59e0b" stroke-width="2"/>
+                        <rect x="14" y="10" width="12" height="42" rx="6" fill="#334155" stroke="#64748b" stroke-width="2"/>
+                        <circle cx="20" cy="58" r="14" fill="#ef4444" stroke="#64748b" stroke-width="2"/>
+                        <rect x="17" y="24" width="6" height="30" rx="3" fill="#ef4444"/>
+                      </svg>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 3. Medidas de Prevención -->
+                <div class="diag-feature-card">
+                  <div class="dfc-header">
+                    <span style="color: #22c55e;">🛡️</span>
+                    <h4>Medidas de Prevención</h4>
+                  </div>
+                  <div class="dfc-content-split">
+                    <ul class="diag-check-list" id="resultado-prevencion-list"></ul>
+                    <div class="dfc-side-illustration">
+                      <svg width="60" height="65" viewBox="0 0 60 65" fill="none">
+                        <path d="M 5 55 Q 30 52 55 55 L 50 62 L 10 62 Z" fill="#78350f"/>
+                        <path d="M 30 54 Q 30 35 28 22" stroke="#22c55e" stroke-width="3" stroke-linecap="round"/>
+                        <path d="M 28 34 Q 14 26 12 14 Q 24 16 28 30" fill="#4ade80"/>
+                        <path d="M 29 26 Q 44 20 46 8 Q 34 10 28 22" fill="#22c55e"/>
+                      </svg>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 4. Tratamiento Recomendado -->
+                <div class="diag-feature-card">
+                  <div class="dfc-header">
+                    <span style="color: #22c55e;">🌿</span>
+                    <h4>Tratamiento Recomendado</h4>
+                  </div>
+                  <div class="dfc-content-split">
+                    <ul class="diag-check-list" id="resultado-tratamiento-list"></ul>
+                    <div class="dfc-side-illustration">
+                      <svg width="55" height="70" viewBox="0 0 60 75" fill="none">
+                        <rect x="18" y="32" width="24" height="38" rx="6" fill="#38bdf8" opacity="0.85"/>
+                        <rect x="22" y="22" width="16" height="10" fill="#0284c7"/>
+                        <path d="M 22 22 L 12 14 L 14 10 L 26 16" fill="#f8fafc"/>
+                        <path d="M 26 16 L 36 12 L 40 16 L 32 18" fill="#e2e8f0"/>
+                        <circle cx="10" cy="12" r="1.5" fill="#38bdf8"/>
+                        <circle cx="6" cy="9" r="1.5" fill="#38bdf8"/>
+                        <circle cx="7" cy="17" r="1.5" fill="#38bdf8"/>
+                        <circle cx="3" cy="14" r="1.5" fill="#38bdf8"/>
+                        <path d="M 30 45 Q 36 41 37 35 Q 31 36 29 42" fill="#15803d"/>
+                      </svg>
+                    </div>
+                  </div>
+                  <div style="margin-top: 14px; padding-top: 10px; border-top: 1px dashed rgba(34, 197, 94, 0.3);">
+                    <button type="button" class="btn btn-primary btn-sm" id="btn-calc-desde-diag" style="width: 100%; border-radius: 9999px; font-size: 0.85rem; padding: 10px 14px; display: inline-flex; align-items: center; justify-content: center; gap: 8px;">
+                      💧 Calcular dosis para mi mochila de 20L →
+                    </button>
+                  </div>
+                </div>
+
+                <!-- 5. Prácticas y Errores que Debes Evitar (Alerta Roja) -->
+                <div class="diag-feature-card diag-card-avoid">
+                  <div class="dfc-header" style="color: #f87171;">
+                    <span>⚠️</span>
+                    <h4>Prácticas y Errores que Debes Evitar</h4>
+                  </div>
+                  <div class="dfc-content-split">
+                    <ul class="diag-cross-list" id="resultado-evitar-list"></ul>
+                    <div class="dfc-side-illustration">
+                      <svg width="60" height="60" viewBox="0 0 60 60" fill="none">
+                        <circle cx="30" cy="30" r="26" stroke="#ef4444" stroke-width="3" fill="rgba(239, 68, 68, 0.1)"/>
+                        <path d="M 30 18 Q 38 30 38 36 A 8 8 0 0 1 22 36 Q 22 30 30 18 Z" fill="#38bdf8" opacity="0.8"/>
+                        <line x1="12" y1="12" x2="48" y2="48" stroke="#ef4444" stroke-width="4" stroke-linecap="round"/>
+                      </svg>
+                    </div>
+                  </div>
+                </div>
+
+              </div>
+
+              <p id="resultado-otras" class="hidden" style="font-size: 0.85rem; color: #94a3b8; margin-bottom: 16px;"></p>
+
+              <!-- Barra de Acciones del Diagnóstico -->
+              <div class="diag-actions-bar">
+                <button class="btn btn-danger btn-sm" id="btn-eliminar-foto-analisis" type="button">
+                  🗑️ Eliminar foto
+                </button>
+                <button class="btn btn-outline btn-sm" id="btn-descargar-pdf-analisis" type="button" style="border-color: #38bdf8; color: #38bdf8;">
+                  📄 Descargar Ficha PDF
+                </button>
+                <button class="btn btn-secondary btn-sm" id="btn-compartir-whatsapp-analisis" type="button" style="background: #25D366; color: white; border-color: #25D366;">
+                  📲 Compartir por WhatsApp
+                </button>
+                <button class="btn btn-primary" id="btn-guardar-analisis-historial">
+                  💾 Guardar fotografía en historial
+                </button>
+              </div>
+
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             PANTALLA 5: ENFERMEDADES (Catálogo Oficial)
+             ================================================================ -->
+        <section id="screen-enfermedades" class="screen-content">
+          <div class="section-header-row">
+            <div class="section-pill-title">
+              <span class="pill-icon">🛡️</span>
+              <span>Información sobre enfermedades y plagas</span>
+            </div>
+          </div>
+
+          <div class="disease-search-bar">
+            <span>🔍</span>
+            <input type="text" id="input-buscar-enfermedad" placeholder="Buscar enfermedad por nombre, síntomas o cultivo (ej: tizón, roya, gusano)..." style="border: none; outline: none; width: 100%; font-size: 0.95rem;">
+          </div>
+
+          <div class="filter-chips-row">
+            <button class="chip-filtro-cultivo active" data-crop="todos">Todos los cultivos</button>
+            <button class="chip-filtro-cultivo" data-crop="Papa">Papa</button>
+            <button class="chip-filtro-cultivo" data-crop="Choclo">Chocho / Choclo</button>
+            <button class="chip-filtro-cultivo" data-crop="Haba">Haba</button>
+            <button class="chip-filtro-cultivo" data-crop="Arvejas">Arvejas</button>
+            <button class="chip-filtro-cultivo" data-crop="Quinua">Quinua</button>
+          </div>
+
+          <!-- Subcabecera idéntica a Imagen 1 -->
+          <div class="enfermedades-subbanner">
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <span style="font-size: 1.4rem;">🍃</span>
+              <h2 style="font-size: 1.3rem; font-weight: 800; color: #ffffff; margin: 0;">Enfermedades</h2>
+            </div>
+            <span class="badge-cuida-cultivos">🛡️ Cuida tus cultivos</span>
+          </div>
+
+          <div class="diseases-grid" id="enfermedades-cards-grid">
+            <!-- Llenado dinámicamente con diseño compacto de 2 columnas por enfermedades.js -->
+          </div>
+        </section>
+
+        <!-- ================================================================
+             PANTALLA 6: HISTORIAL FITOSANITARIO
+             ================================================================ -->
+        <section id="screen-historial" class="screen-content">
+          <div class="section-header-row">
+            <div class="section-pill-title">
+              <span class="pill-icon">🕒</span>
+              <span>Historial de fotografías y problemas detectados</span>
+            </div>
+            
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <label for="filtro-historial-estado" style="font-size: 0.85rem; color: var(--text-muted); font-weight: 600;">Estado:</label>
+              <select id="filtro-historial-estado" class="form-select" style="padding: 6px 12px; font-size: 0.85rem; width: auto;">
+                <option value="todos">Todos los registros</option>
+                <option value="En tratamiento">En tratamiento</option>
+                <option value="Sin problemas">Sin problemas</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="historial-cards-list" id="historial-items-container">
+            <!-- Llenado por historial.js -->
+          </div>
+        </section>
+
+        <!-- ================================================================
+             PANTALLA 7: BIBLIOTECA AGRÍCOLA
+             ================================================================ -->
+        <section id="screen-biblioteca" class="screen-content">
+          <div class="section-header-row">
+            <div class="section-pill-title">
+              <span class="pill-icon">📖</span>
+              <span>Biblioteca agrícola</span>
+            </div>
+          </div>
+
+          <p style="color: var(--text-muted); font-size: 0.92rem; margin-bottom: 22px;">
+            Guías técnicas completas con recomendaciones sobre preparación del terreno, siembra, riego, nutrición, prevención y cosecha.
+          </p>
+
+          <div class="biblioteca-grid" id="biblioteca-grid-container">
+            <!-- Llenado por biblioteca.js con fotos reales -->
+          </div>
+        </section>
+
+        <!-- ================================================================
+             PANTALLA 8: MI PERFIL
+             ================================================================ -->
+        <section id="screen-perfil" class="screen-content">
+          <div class="section-header-row">
+            <div class="section-pill-title">
+              <span class="pill-icon">👤</span>
+              <span>Mi perfil</span>
+            </div>
+          </div>
+
+          <div class="perfil-wrapper">
+            <div class="perfil-card-main">
+              <div class="perfil-avatar-wrapper">
+                <img src="img/farmer-avatar.jpg" alt="Avatar del agricultor" class="perfil-avatar-img user-avatar-display" id="perfil-usuario-avatar">
+              </div>
+
+              <input type="file" id="input-perfil-foto-hidden" accept="image/*" class="hidden">
+              <button class="btn btn-outline btn-sm" id="btn-perfil-cambiar-foto">
+                📷 Cambiar foto
+              </button>
+
+              <div class="perfil-info-block">
+                <h2 id="perfil-usuario-nombre" class="user-name-display">Juan Pérez</h2>
+                <p class="perfil-email-sub user-email-display" id="perfil-usuario-email">juan@gmail.com</p>
+                <p style="font-size: 0.88rem; color: var(--text-muted);">
+                  📍 <span id="perfil-usuario-ubicacion">Valle del Mantaro, Junín</span> | 📞 <span id="perfil-usuario-telefono">+51 987 654 321</span>
+                </p>
+                <small style="font-size: 0.78rem; color: var(--text-light); display: block; margin-top: 4px;">
+                  Miembro desde: <span id="perfil-usuario-registro">15/05/2024</span>
+                </small>
+              </div>
+
+              <div class="perfil-stats-row">
+                <div class="perfil-stat-item">
+                  <strong id="perfil-cultivos-count">4</strong>
+                  <span>Cultivos registrados</span>
+                </div>
+                <div class="perfil-stat-item">
+                  <strong style="color: #0369a1;">Activo</strong>
+                  <span>Estado de cuenta</span>
+                </div>
+              </div>
+
+              <div class="perfil-actions-row">
+                <button class="btn btn-outline" id="btn-abrir-editar-perfil">
+                  ✏️ Editar perfil
+                </button>
+                <button class="btn btn-secondary" id="btn-perfil-reportes">
+                  📊 Descargar reporte
+                </button>
+                <button class="btn btn-secondary" id="btn-perfil-config">
+                  ⚙️ Configurar IA
+                </button>
+                <button class="btn btn-danger btn-logout-action">
+                  🚪 Cerrar sesión
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             PANTALLA: CALCULADORA DE DOSIS Y MEZCLA DE TANQUE (IMAGEN 2)
+             ================================================================ -->
+        <!-- ================================================================
+             PANTALLA: CALCULADORA DE DOSIS Y MEZCLA DE TANQUE (IMÁGENES 1 Y 2)
+             ================================================================ -->
+        <section id="screen-calculadora" class="screen-content">
+          <div class="section-header-row" style="margin-bottom: 20px;">
+            <div>
+              <h2 style="font-size: 1.4rem; font-weight: 800; color: #ffffff; margin: 0 0 4px;">🧮 Calculadora de Dosis y Mezcla de Tanque</h2>
+              <p style="font-size: 0.9rem; color: #86efac; margin: 0;">Calcula la dosis exacta por mochila de 20L, número de recargas y orden de mezcla seguro</p>
+            </div>
+            <button class="btn btn-outline btn-sm" onclick="App.showScreen('inicio')">← Volver al inicio</button>
+          </div>
+
+          <!-- Elementos de compatibilidad en segundo plano para sincronización con cultivos escaneados -->
+          <div id="calc-crop-banner-card" style="display: none !important;">
+            <img src="img/cultivos/arveja.jpg" id="calc-crop-banner-foto" alt="Cultivo">
+            <h3 id="calc-crop-banner-nombre">Arvejas (Alverja)</h3>
+            <span id="calc-crop-banner-cientifico">Pisum sativum</span>
+            <span id="calc-crop-banner-tag">🍃 Cultivo principal</span>
+            <p id="calc-crop-banner-desc">Leguminosa de alto valor comercial en grano verde.</p>
+          </div>
+          <div id="calc-conexion-diagnostico-banner" style="display: none !important;">
+            <span id="calc-conexion-titulo">Conectado con Diagnóstico IA</span>
+            <span id="calc-conexion-detalle">Dosis calibrada</span>
+          </div>
+          <span id="calc-res-dosis-tanque" style="display: none;">20 ml</span>
+          <span id="calc-res-medida-practica" style="display: none;">(1 tapa dosificadora)</span>
+          <span id="calc-res-producto-total" style="display: none;">6600.0 kg</span>
+
+          <!-- FILA SUPERIOR: 2 TARJETAS IGUALES LADO A LADO (IMAGEN 1 OFICIAL) -->
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: stretch; margin-bottom: 20px;" class="calc-top-grid">
+            
+            <!-- TARJETA 1 (IZQUIERDA): Formulario de Parámetros -->
+            <div class="card" style="padding: 22px; background: rgba(6, 26, 16, 0.94); border: 1px solid rgba(34, 197, 94, 0.35); border-radius: 14px; display: flex; flex-direction: column; justify-content: space-between;">
+              <form id="form-calculadora-dosis" onsubmit="event.preventDefault();" style="display: flex; flex-direction: column; gap: 14px; height: 100%; justify-content: space-between;">
+                <div>
+                  <div class="form-group" style="margin-bottom: 14px;">
+                    <label class="form-label" style="font-size: 0.84rem; font-weight: 700; color: #f1f5f9; display: flex; align-items: center; gap: 6px; margin-bottom: 6px;">
+                      <span>🌱</span> Plantilla rápida para plaga, enfermedad o cuidado de la planta:
+                    </label>
+                    <select id="calc-preset-producto" class="form-select" style="background: rgba(4, 20, 11, 0.9); border: 1px solid rgba(34, 197, 94, 0.4); color: #f1f5f9; border-radius: 8px; padding: 10px 12px; font-size: 0.85rem;">
+                      <option value="liquido|20|ml|arveja" selected>🔬 Diagnóstico detectado: Mosquilla de los brotes o "Caracha" en arveja (20 ml)</option>
+                      <option value="polvo|40|g|papa">🥔 Tizón tardío / Gota en Papa (Mancozeb / Ridomil - 40 g)</option>
+                      <option value="polvo|50|g|cafe">☕ Roya del Cafeto (Caldo Bordelés o Cobre - 50 g)</option>
+                      <option value="polvo|40|g|maiz">🌽 Mancha foliar / Cercospora en Maíz y Choclo (Fungicida polvo - 40 g)</option>
+                      <option value="polvo|40|g|arveja">🌱 Chupadera o Pudrición en Arveja / Haba (Fungicida - 40 g)</option>
+                      <option value="liquido|25|ml|haba">🪲 Pulgón o Mosquilla en Haba / Arveja (Insecticida - 25 ml)</option>
+                      <option value="liquido|30|ml|maiz">🌽 Gusano Cogollero en Maíz (Insecticida foliar - 30 ml)</option>
+                      <option value="polvo|200|g|general">🌿 Caldo Bordelés al 1% (Desinfección ecológica preventiva - 200 g)</option>
+                      <option value="liquido|50|ml|general">🧼 Jabón Potásico orgánico (Control suave de plagas - 50 ml)</option>
+                      <option value="biol|1500|ml|general">🍶 Biol / Abono foliar estimulante de crecimiento (1.5 Litros)</option>
+                    </select>
+                  </div>
+
+                  <div class="form-group" style="margin-bottom: 14px;">
+                    <label class="form-label" style="font-size: 0.84rem; font-weight: 700; color: #f1f5f9; display: flex; align-items: center; gap: 6px; margin-bottom: 6px;">
+                      <span>⚙️</span> Capacidad de tu equipo de fumigación:
+                    </label>
+                    <select id="calc-tipo-equipo" class="form-select" style="background: rgba(4, 20, 11, 0.9); border: 1px solid rgba(34, 197, 94, 0.4); color: #f1f5f9; border-radius: 8px; padding: 10px 12px; font-size: 0.85rem;">
+                      <option value="20" selected>🎒 Mochila fumigadora (estándar 20 Litros)</option>
+                      <option value="15">🎒 Mochila manual mediana (15 Litros)</option>
+                      <option value="200">🛢️ Cilindro / Tanque estacionario (200 Litros)</option>
+                      <option value="400">🚜 Tanque de tractor (400 Litros)</option>
+                    </select>
+                  </div>
+
+                  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px;">
+                    <div class="form-group" style="margin: 0;">
+                      <label class="form-label" style="font-size: 0.84rem; font-weight: 700; color: #f1f5f9; display: flex; align-items: center; gap: 6px; margin-bottom: 6px;">
+                        <span>🏞️</span> Área de tu parcela:
+                      </label>
+                      <input type="number" id="calc-area-num" class="form-input" value="1000" min="1" step="1" style="background: rgba(4, 20, 11, 0.9); border: 1px solid rgba(34, 197, 94, 0.4); color: #f1f5f9; border-radius: 8px; padding: 10px 12px; font-size: 0.88rem;">
+                    </div>
+                    <div class="form-group" style="margin: 0;">
+                      <label class="form-label" style="font-size: 0.84rem; font-weight: 700; color: #f1f5f9; display: flex; align-items: center; gap: 6px; margin-bottom: 6px;">
+                        <span>💧</span> Unidad de área:
+                      </label>
+                      <select id="calc-area-unidad" class="form-select" style="background: rgba(4, 20, 11, 0.9); border: 1px solid rgba(34, 197, 94, 0.4); color: #f1f5f9; border-radius: 8px; padding: 10px 12px; font-size: 0.85rem;">
+                        <option value="topo" selected>Topos (1 topo = 3,300 m²)</option>
+                        <option value="m2">Metros cuadrados (m²)</option>
+                        <option value="ha">Hectáreas (1 ha = 10,000 m²)</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div style="display: grid; grid-template-columns: 1.35fr 1fr; gap: 12px;">
+                    <div class="form-group" style="margin: 0;">
+                      <label class="form-label" style="font-size: 0.84rem; font-weight: 700; color: #f1f5f9; display: flex; align-items: center; gap: 6px; margin-bottom: 6px;">
+                        <span>🧪</span> Formulación del insumo:
+                      </label>
+                      <select id="calc-tipo-producto" class="form-select" style="background: rgba(4, 20, 11, 0.9); border: 1px solid rgba(34, 197, 94, 0.4); color: #f1f5f9; border-radius: 8px; padding: 10px 12px; font-size: 0.85rem;">
+                        <option value="liquido" selected>Líquido concentrado / Emulsión (ml)</option>
+                        <option value="polvo">Polvo mojable / Gránulos (G)</option>
+                        <option value="biol">Biol o extracto vegetal líquido (ml)</option>
+                      </select>
+                    </div>
+                    <div class="form-group" style="margin: 0;">
+                      <label class="form-label" style="font-size: 0.84rem; font-weight: 700; color: #f1f5f9; display: flex; align-items: center; gap: 6px; margin-bottom: 6px;">
+                        <span>⚖️</span> Dosis base por 20L ( <span id="calc-unidad-label">ml</span> ):
+                      </label>
+                      <input type="number" id="calc-dosis-recomendada" class="form-input" value="20" min="1" step="1" style="background: rgba(4, 20, 11, 0.9); border: 1px solid rgba(34, 197, 94, 0.4); color: #f1f5f9; border-radius: 8px; padding: 10px 12px; font-size: 0.88rem;">
+                    </div>
+                  </div>
+                </div>
+
+                <button type="button" class="btn btn-primary" id="btn-recalcular-dosis-main" onclick="HerramientasAgro.obtenerRecomendacionFormulario()" style="width: 100%; border-radius: 9999px; padding: 14px 22px; font-weight: 800; font-size: 1.02rem; display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 18px; background: #22c55e; color: #041209; border: none; cursor: pointer; box-shadow: 0 4px 18px rgba(34, 197, 94, 0.4);">
+                  🍃 Obtener Recomendación
+                </button>
+              </form>
+            </div>
+
+            <!-- TARJETA 2 (DERECHA): Recomendaciones de tratamiento (Imagen 1) -->
+            <div class="card calc-recom-card" style="padding: 22px; background: rgba(6, 26, 16, 0.94); border: 1px solid rgba(34, 197, 94, 0.35); border-radius: 14px; display: flex; flex-direction: column; justify-content: space-between;">
+              <div>
+                <h4 style="font-size: 1.05rem; font-weight: 800; color: #facc15; margin: 0 0 10px; display: flex; align-items: center; gap: 8px;">
+                  <span>⭐</span> Recomendaciones de tratamiento
+                </h4>
+                <h3 id="calc-recom-producto-nombre" style="font-size: 1.25rem; font-weight: 800; color: #ffffff; margin: 0 0 6px;">Spinosad 120 SC / Jabón potásico</h3>
+                <span id="calc-recom-tipo-pill" class="pill-type-tag tag-insecto" style="margin-bottom: 14px; display: inline-block; background: rgba(239, 68, 68, 0.16); border: 1px solid #ef4444; color: #fca5a5; border-radius: 9999px; padding: 4px 14px; font-size: 0.78rem; font-weight: 700;">Insecticida biorracional recomendado</span>
+
+                <!-- Flex Botella + 3 Checks (Imagen 1) -->
+                <div class="calc-recom-content" style="display: flex; gap: 18px; align-items: center; margin: 12px 0 16px;">
+                  <img src="img/cultivos/spinosad-botella.svg" alt="Spinosad 120 SC" style="width: 85px; height: 115px; object-fit: contain; flex-shrink: 0;" id="calc-recom-producto-img">
+                  <div style="flex: 1;">
+                    <ul class="calc-recom-checklist" id="calc-recom-lista-checks" style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; font-size: 0.86rem; color: #f1f5f9;">
+                      <li style="display: flex; align-items: center; gap: 8px;"><span class="chk-green" style="color: #22c55e; font-weight: 800;">✓</span> <span id="calc-recom-check-dosis">Dosis: 1 ml por litro de agua (20 ml en 20 L).</span></li>
+                      <li style="display: flex; align-items: center; gap: 8px;"><span class="chk-green" style="color: #22c55e; font-weight: 800;">✓</span> <span id="calc-recom-check-frecuencia">Aplicación: En horas de la tarde cada 7 días.</span></li>
+                      <li style="display: flex; align-items: center; gap: 8px;"><span class="chk-green" style="color: #22c55e; font-weight: 800;">✓</span> <span id="calc-recom-check-modo">Modo de uso: Foliar (cubrir envés de hojas y brotes).</span></li>
+                    </ul>
+                  </div>
+                </div>
+
+                <!-- Recuadro Tip (Imagen 1) -->
+                <div class="calc-recom-footer-tip" style="display: flex; align-items: center; gap: 10px; background: rgba(4, 20, 12, 0.85); border: 1px solid rgba(34, 197, 94, 0.25); border-radius: 10px; padding: 10px 14px; margin-top: 10px;">
+                  <span style="font-size: 1.15rem; flex-shrink: 0;">💡</span>
+                  <span id="calc-recom-tip-texto" style="font-size: 0.82rem; color: #cbd5e1; line-height: 1.4;">También puedes complementar con YaraMila o abono foliar de floración para fortalecer las vainas.</span>
+                </div>
+              </div>
+
+              <!-- Botón Verde: Ver recomendación (Solicitado por el usuario) -->
+              <button type="button" class="btn btn-primary" id="btn-calc-ver-recomendaciones" onclick="HerramientasAgro.abrirRecomendacionesTratamiento()" style="margin-top: 18px; width: 100%; border-radius: 9999px; padding: 14px 22px; font-weight: 800; font-size: 1.05rem; display: flex; align-items: center; justify-content: center; gap: 10px; background: #22c55e; color: #041209; border: none; cursor: pointer; box-shadow: 0 4px 18px rgba(34, 197, 94, 0.35); transition: all 0.25s ease;">
+                Ver recomendación
+              </button>
+            </div>
+          </div>
+
+          <!-- FILA INFERIOR: ORDEN CORRECTO DE MEZCLA EN BALDE (IMAGEN 1 ANCHO COMPLETO) -->
+          <div class="card" style="padding: 18px 24px; background: rgba(6, 26, 16, 0.94); border: 1px solid rgba(34, 197, 94, 0.35); border-radius: 14px; margin-bottom: 22px;">
+            <h4 style="font-size: 1.05rem; font-weight: 800; color: #facc15; margin: 0 0 14px; display: flex; align-items: center; gap: 8px;">
+              <span>📋</span> Orden Correcto de Mezcla en Balde:
+            </h4>
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 24px; flex-wrap: wrap;">
+              <img src="img/cultivos/balde-mezcla.svg" alt="Mezcla en Balde" style="width: 105px; height: 105px; object-fit: contain; flex-shrink: 0;">
+              
+              <div style="flex: 1; min-width: 280px; display: flex; flex-direction: column; gap: 10px; font-size: 0.9rem; color: #f1f5f9;">
+                <div style="display: flex; align-items: center; gap: 10px;">
+                  <span style="background: #eab308; color: #041209; font-weight: 800; border-radius: 50%; width: 24px; height: 24px; display: inline-flex; align-items: center; justify-content: center; font-size: 0.82rem; flex-shrink: 0;">1</span>
+                  <span>Llenar 10 litros de agua limpia hasta la mitad.</span>
+                </div>
+                <div style="display: flex; align-items: center; gap: 10px;">
+                  <span style="background: #eab308; color: #041209; font-weight: 800; border-radius: 50%; width: 24px; height: 24px; display: inline-flex; align-items: center; justify-content: center; font-size: 0.82rem; flex-shrink: 0;">2</span>
+                  <span>Poner diluir el producto en un balde pequeño con agua antes de echarlo.</span>
+                </div>
+                <div style="display: flex; align-items: center; gap: 10px;">
+                  <span style="background: #eab308; color: #041209; font-weight: 800; border-radius: 50%; width: 24px; height: 24px; display: inline-flex; align-items: center; justify-content: center; font-size: 0.82rem; flex-shrink: 0;">3</span>
+                  <span>Llevar la mezcla al tanque y completar el volumen.</span>
+                </div>
+              </div>
+
+              <div style="background: rgba(4, 20, 11, 0.9); border: 1.5px solid #22c55e; border-radius: 12px; padding: 14px 20px; max-width: 270px; display: flex; flex-direction: column; gap: 6px;">
+                <strong style="color: #ffffff; font-size: 0.95rem; display: flex; align-items: center; gap: 6px;">
+                  <span style="color: #22c55e;">✔</span> Consejo Final:
+                </strong>
+                <span style="color: #f1f5f9; font-size: 0.84rem; line-height: 1.45;">Agita bien la mezcla y aplica en horas de la tarde.</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- TARJETA DE RESULTADO: RESUMEN DE TRABAJO EN CAMPO (IMAGEN 2 OFICIAL) -->
+          <div class="card" id="calc-resumen-campo-card" style="display: none; padding: 22px 26px; background: rgba(6, 26, 16, 0.94); border: 1px solid rgba(34, 197, 94, 0.35); border-radius: 14px; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4); margin-bottom: 24px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+              <h4 style="font-size: 1.15rem; font-weight: 800; color: #ffffff; margin: 0; display: flex; align-items: center; gap: 8px;">
+                <span>📋</span> Resumen de Trabajo en Campo
+              </h4>
+              <span id="calc-badge-resumen-estado" class="badge-listo-neon" style="font-size: 0.78rem; padding: 4px 14px; background: #22c55e; color: #041209; border-radius: 9999px; font-weight: 800; display: inline-block;">✓ TRATAMIENTO APLICADO</span>
+            </div>
+
+            <!-- 2 Cajas Métricas Superiores Separadas por Línea (Imagen 2) -->
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; background: rgba(4, 20, 11, 0.85); padding: 16px 20px; border-radius: 12px; border: 1px solid rgba(34, 197, 94, 0.25);">
+              <div style="display: flex; align-items: center; gap: 16px; border-right: 1px solid rgba(34, 197, 94, 0.3); padding-right: 14px;">
+                <div style="font-size: 2.2rem; line-height: 1;">🌱</div>
+                <div>
+                  <span style="font-size: 0.85rem; color: #cbd5e1; display: block; margin-bottom: 4px;">Mochila necesarias:</span>
+                  <strong id="calc-res-num-mochilas" style="font-size: 1.55rem; font-weight: 800; color: #22c55e; display: block;">6600 recargas</strong>
+                </div>
+              </div>
+              <div style="display: flex; align-items: center; gap: 16px; padding-left: 10px;">
+                <div style="font-size: 2.2rem; line-height: 1;">💧</div>
+                <div>
+                  <span style="font-size: 0.85rem; color: #cbd5e1; display: block; margin-bottom: 4px;">Volumen de agua total:</span>
+                  <strong id="calc-res-caldo-total" style="font-size: 1.55rem; font-weight: 800; color: #ffffff; display: block;">132000 Litros</strong>
+                </div>
+              </div>
+            </div>
+
+            <!-- Insumos y Dosis Recomendadas (Tabla Imagen 2) -->
+            <div style="margin-bottom: 20px;">
+              <h5 style="font-size: 1rem; font-weight: 800; color: #ffffff; margin: 0 0 12px; display: flex; align-items: center; gap: 8px;">
+                <span style="color: #facc15;">✏️</span> Insumos y Dosis Recomendadas
+              </h5>
+              <div style="overflow-x: auto; border: 1px solid rgba(34, 197, 94, 0.25); border-radius: 10px; background: rgba(4, 20, 11, 0.75);">
+                <table style="width: 100%; border-collapse: collapse; font-size: 0.88rem; text-align: left;">
+                  <thead>
+                    <tr style="background: rgba(34, 197, 94, 0.12); color: #86efac; border-bottom: 1px solid rgba(34, 197, 94, 0.3);">
+                      <th style="padding: 12px 16px; font-weight: 700;">Insumo</th>
+                      <th style="padding: 12px 16px; font-weight: 700; text-align: center;">Dosis por 20 L</th>
+                      <th style="padding: 12px 16px; font-weight: 700; text-align: right;" id="calc-th-cantidad-total">Cantidad (132000 L)</th>
+                    </tr>
+                  </thead>
+                  <tbody id="calc-tabla-insumos-body">
+                    <!-- Generado dinámicamente por HerramientasAgro.calcularDosis() -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Pie: Recomendaciones de Aplicación a la Izquierda y Botón Aplicado a la Derecha (Imagen 2) -->
+            <div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; flex-wrap: wrap; margin-top: 14px;">
+              <div style="flex: 1; min-width: 280px;">
+                <h5 style="font-size: 0.95rem; font-weight: 800; color: #ffffff; margin: 0 0 10px; display: flex; align-items: center; gap: 8px;">
+                  <span style="color: #22c55e;">✔</span> Recomendaciones de Aplicación
+                </h5>
+                <ul id="calc-lista-recomendaciones-aplicacion" style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; font-size: 0.86rem; color: #f1f5f9;">
+                  <li style="display: flex; align-items: center; gap: 8px;"><span style="color: #22c55e; font-weight: 800;">✓</span> Aplicar en horas de la tarde.</li>
+                  <li style="display: flex; align-items: center; gap: 8px;"><span style="color: #22c55e; font-weight: 800;">✓</span> Usar buena cobertura en el follaje.</li>
+                  <li style="display: flex; align-items: center; gap: 8px;"><span style="color: #22c55e; font-weight: 800;">✓</span> Repetir cada 7–10 días según el nivel de plaga.</li>
+                </ul>
+              </div>
+
+              <div>
+                <button type="button" class="btn btn-primary" id="btn-guardar-calculo-dosis" onclick="HerramientasAgro.guardarCalculoEnHistorial(this)" style="border-radius: 9999px; padding: 14px 28px; font-weight: 800; font-size: 1rem; display: inline-flex; align-items: center; justify-content: center; gap: 8px; background: #22c55e; color: #041209; border: none; cursor: pointer; box-shadow: 0 0 20px rgba(34, 197, 94, 0.5); white-space: nowrap;">
+                  ✔ Tratamiento aplicado con éxito
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             PANTALLA: RECOMENDACIONES DE TRATAMIENTO (IMAGEN 3)
+             ================================================================ -->
+        <section id="screen-recomendaciones-tratamiento" class="screen-content">
+          <div class="recom-top-header">
+            <button class="btn btn-primary" onclick="App.showScreen('calculadora')" style="border-radius: 9999px; padding: 8px 18px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px;">
+              ← Volver
+            </button>
+          </div>
+
+          <!-- Banner Superior de Cultivo (Imagen 3) -->
+          <div class="recom-crop-banner">
+            <div class="recom-crop-left">
+              <img src="img/cultivos/papa.jpg" alt="Papa" class="recom-crop-img" id="recom-crop-banner-img">
+              <div>
+                <h2 style="font-size: 1.5rem; font-weight: 800; color: #ffffff; margin: 0 0 2px;" id="recom-crop-banner-nombre">Papa</h2>
+                <span style="font-size: 0.85rem; color: #86efac; font-style: italic; display: block; margin-bottom: 6px;" id="recom-crop-banner-cientifico">Solanum tuberosum</span>
+                <span class="pill-crop-tag">🍃 Cultivo principal</span>
+              </div>
+            </div>
+            <div style="display: flex; align-items: center; gap: 20px;">
+              <p style="font-size: 0.88rem; color: #f1f5f9; margin: 0; max-width: 380px; line-height: 1.5;" id="recom-crop-banner-desc">
+                Cultivo de gran importancia alimentaria, se adapta a diferentes climas y suelos.
+              </p>
+              <div style="font-size: 2.5rem; line-height: 1;">🌱</div>
+            </div>
+          </div>
+
+          <!-- Grilla de las 2 tarjetas principales: Recomendación y Aplicar (Imagen 1) -->
+          <div class="recom-2x2-grid" id="recom-top-two-cards">
+            <!-- 1. Recomendación de tratamiento -->
+            <div class="recom-card-box">
+              <h3><span>⭐</span> Recomendación de tratamiento</h3>
+              <div class="recom-product-flex">
+                <img src="img/cultivos/yaramila-bolsa.svg" alt="Producto recomendado" class="recom-product-bag-img" id="recom-fert-img">
+                <div>
+                  <h4 style="font-size: 1.25rem; font-weight: 800; color: #ffffff; margin: 0 0 4px;" id="recom-fert-nombre">Spinosad 120 SC + Jabón Agrícola</h4>
+                  <span class="pill-crop-tag" style="background: rgba(34, 197, 94, 0.25); color: #86efac; margin-bottom: 8px;" id="recom-fert-tipo">Tratamiento Biorracional para Caracha</span>
+                  <p style="font-size: 0.85rem; color: #cbd5e1; margin: 0; line-height: 1.5;" id="recom-fert-desc">
+                    Control efectivo de mosquilla de los brotes (Prodiplosis), minador y gusano pegador de vainas.
+                  </p>
+                </div>
+              </div>
+              <div class="recom-dosis-subgrid">
+                <div style="background: rgba(4, 20, 11, 0.8); padding: 10px 14px; border-radius: 8px; border: 1px solid rgba(34, 197, 94, 0.2);">
+                  <span style="font-size: 0.75rem; color: #94a3b8; display: block;">💧 Dosis:</span>
+                  <strong style="color: #38bdf8; font-size: 0.95rem;" id="recom-fert-dosis">20 ml de Spinosad + 5 ml adherente por 20L</strong>
+                </div>
+                <div style="background: rgba(4, 20, 11, 0.8); padding: 10px 14px; border-radius: 8px; border: 1px solid rgba(34, 197, 94, 0.2);">
+                  <span style="font-size: 0.75rem; color: #94a3b8; display: block;">🌱 Modo de aplicación:</span>
+                  <strong style="color: #86efac; font-size: 0.92rem;" id="recom-fert-modo">Foliar al caer la tarde cubriendo brotes</strong>
+                </div>
+              </div>
+            </div>
+
+            <!-- 2. Aplicar tratamiento -->
+            <div class="recom-card-box">
+              <h3 class="title-green" id="recom-card-form-title"><span>🍃</span> Aplicar tratamiento / insumo</h3>
+              <form id="form-aplicar-fertilizante" onsubmit="event.preventDefault();" class="recom-form-row">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                  <div class="form-group" style="margin: 0;">
+                    <label class="form-label" style="font-size: 0.78rem;">📅 Fecha de aplicación:</label>
+                    <input type="date" id="recom-form-fecha" class="form-input" style="padding: 7px 12px; font-size: 0.85rem;">
+                  </div>
+                  <div class="form-group" style="margin: 0;">
+                    <label class="form-label" style="font-size: 0.78rem;">🧺 Cantidad utilizada:</label>
+                    <select id="recom-form-cantidad" class="form-select" style="padding: 7px 12px; font-size: 0.85rem;">
+                      <option value="40 ml">40 ml (Dosis recomendada para 2 mochilas)</option>
+                      <option value="100 ml">100 ml (Frasco)</option>
+                      <option value="250 ml">250 ml</option>
+                      <option value="500 ml">500 ml</option>
+                      <option value="1 Litro">1 Litro</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="form-group" style="margin: 0;">
+                  <label class="form-label" style="font-size: 0.78rem;">⚙️ Método de aplicación:</label>
+                  <select id="recom-form-metodo" class="form-select" style="padding: 7px 12px; font-size: 0.85rem;">
+                    <option value="Foliar">Foliar al caer la tarde cubriendo brotes</option>
+                    <option value="Al suelo (en corona de la planta)">Al suelo (en corona de la planta / aporque)</option>
+                    <option value="Riego">Riego tecnificado</option>
+                  </select>
+                </div>
+                <div class="form-group" style="margin: 0;">
+                  <label class="form-label" style="font-size: 0.78rem;">💬 Observaciones (opcional):</label>
+                  <input type="text" id="recom-form-obs" class="form-input" placeholder="Ej. Aplicación en horas de la tarde..." style="padding: 7px 12px; font-size: 0.85rem;">
+                </div>
+                <button type="button" class="btn btn-primary" id="btn-confirmar-aplicar-fertilizante" onclick="HerramientasAgro.confirmarAplicacionFertilizante()" style="width: 100%; border-radius: 9999px; padding: 11px 20px; font-weight: 800; margin-top: 4px; background: #22c55e; color: #041209;">
+                  ✓ Aplicar
+                </button>
+              </form>
+            </div>
+          </div>
+
+          <!-- Resumen del Tratamiento: Diseño Oficial de Referencia (media_1795290721566_dd6662ad.jpg) -->
+          <div id="recom-resumen-aplicado-container" class="hidden" style="margin-top: 10px; display: none;">
+            <div id="recom-resumen-tratamiento-card" class="recom-resumen-card-cyber" style="background: radial-gradient(circle at 50% 10%, #06381e 0%, #032010 45%, #011108 100%); border: 2px solid #22c55e; border-radius: 26px; padding: 26px 30px; box-shadow: 0 0 35px rgba(34, 197, 94, 0.4), inset 0 0 20px rgba(34, 197, 94, 0.1); position: relative; overflow: hidden;">
+              
+              <!-- ENCABEZADO SUPERIOR: Ícono Mazorca/Cultivo + Título + Fecha Última actualización -->
+              <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1.5px solid rgba(34, 197, 94, 0.3); padding-bottom: 16px; margin-bottom: 20px; flex-wrap: wrap; gap: 14px;">
+                <div style="display: flex; align-items: center; gap: 14px;">
+                  <img id="res-header-crop-icon" src="img/cultivos/choclo-mazorca-header.svg" alt="Cultivo" style="width: 58px; height: 58px; object-fit: contain; filter: drop-shadow(0 4px 10px rgba(0,0,0,0.5)); flex-shrink: 0;">
+                  <div>
+                    <h2 style="font-size: 1.85rem; font-weight: 900; color: #ffffff; margin: 0; letter-spacing: -0.5px; text-shadow: 0 2px 10px rgba(0,0,0,0.6);">
+                      <span>Resumen de mi cultivo de </span><span id="res-header-cultivo-nombre" style="color: #facc15;">Maíz</span>
+                    </h2>
+                    <p style="font-size: 0.95rem; color: #f1f5f9; font-style: italic; margin: 2px 0 0; font-weight: 500;">
+                      Control, cuidado y crecimiento saludable
+                    </p>
+                  </div>
+                </div>
+
+                <!-- Tarjeta / Pill de Última actualización -->
+                <div style="background: rgba(4, 28, 14, 0.9); border: 1.5px solid #22c55e; border-radius: 14px; padding: 6px 16px; display: flex; align-items: center; gap: 12px; box-shadow: 0 0 12px rgba(34, 197, 94, 0.25);">
+                  <span style="font-size: 1.6rem; line-height: 1;">📅</span>
+                  <div>
+                    <span style="font-size: 0.72rem; color: #86efac; display: block; font-weight: 700;">Última actualización:</span>
+                    <strong id="res-header-fecha-val" style="font-size: 0.98rem; color: #ffffff; font-weight: 800;">21/11/2026</strong>
+                  </div>
+                </div>
+              </div>
+
+              <!-- CUERPO PRINCIPAL: 2 COLUMNAS (RESUMEN GENERAL + RECOMENDACIONES / ACCIONES) -->
+              <div class="resumen-maiz-grid" style="display: grid; grid-template-columns: 1.35fr 1fr; gap: 18px; margin-bottom: 20px;">
+                
+                <!-- COLUMNA IZQUIERDA: RESUMEN GENERAL (6 Cajas de parámetros) -->
+                <div style="background: rgba(3, 20, 10, 0.85); border: 1.5px solid rgba(34, 197, 94, 0.5); border-radius: 18px; padding: 18px 20px; display: flex; flex-direction: column;">
+                  <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 16px;">
+                    <span style="font-size: 1.3rem;">📊</span>
+                    <h3 style="font-size: 1.22rem; font-weight: 900; color: #ffffff; margin: 0;">Resumen general</h3>
+                  </div>
+
+                  <!-- Grilla de 6 cajas (3 columnas x 2 filas) -->
+                  <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; flex: 1;">
+                    
+                    <!-- 1. Producto utilizado (Conectado dinámicamente con producto real, imagen y dosis) -->
+                    <div class="res-box-param" style="background: radial-gradient(circle at 50% 20%, rgba(6, 42, 22, 0.9) 0%, rgba(2, 20, 10, 0.95) 100%); border: 1.2px solid rgba(74, 222, 128, 0.4); border-radius: 14px; padding: 12px 10px; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: space-between; min-height: 135px;">
+                      <span style="font-size: 0.74rem; color: #cbd5e1; font-weight: 600; display: block;">Producto utilizado</span>
+                      <img id="res-card2-producto-img" src="img/cultivos/yaramila-bolsa.svg" alt="Producto utilizado" style="width: 48px; height: 50px; object-fit: contain; margin: 4px 0; filter: drop-shadow(0 3px 8px rgba(0,0,0,0.45));">
+                      <div>
+                        <strong id="res-card2-producto-nombre" style="font-size: 0.98rem; font-weight: 900; color: #ffffff; display: block; line-height: 1.2; margin-bottom: 2px;">YaraMila Integrador / Urea</strong>
+                        <span id="res-card2-producto-dosis" style="font-size: 0.76rem; color: #86efac; font-weight: 800; display: block; margin-bottom: 4px;">50 ml (Dosis aplicada)</span>
+                        <span class="badge-aplicado-pill" style="display: inline-block; background: #22c55e; color: #041209; border-radius: 9999px; padding: 2px 10px; font-size: 0.72rem; font-weight: 900;">✔ Aplicado</span>
+                      </div>
+                    </div>
+
+                    <!-- 2. Agua utilizada -->
+                    <div class="res-box-param" style="background: radial-gradient(circle at 50% 20%, rgba(6, 42, 22, 0.9) 0%, rgba(2, 20, 10, 0.95) 100%); border: 1.2px solid rgba(74, 222, 128, 0.4); border-radius: 14px; padding: 12px 10px; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: space-between; min-height: 135px;">
+                      <span style="font-size: 0.74rem; color: #cbd5e1; font-weight: 600; display: block;">Agua utilizada</span>
+                      <img src="img/cultivos/gota-agua-splash.svg" alt="Agua" style="width: 46px; height: 46px; object-fit: contain; margin: 4px 0;">
+                      <div>
+                        <strong id="res-card2-agua-mochila" style="font-size: 1.45rem; font-weight: 900; color: #ffffff; display: block; line-height: 1.1;">20 L</strong>
+                        <span style="font-size: 0.74rem; color: #94a3b8; display: block; margin-top: 2px;">por mochila</span>
+                      </div>
+                    </div>
+
+                    <!-- 3. Mochilas utilizadas (En vez de Mezcla preparada, cuántas mochilas se usaron) -->
+                    <div class="res-box-param" style="background: radial-gradient(circle at 50% 20%, rgba(6, 42, 22, 0.9) 0%, rgba(2, 20, 10, 0.95) 100%); border: 1.2px solid rgba(74, 222, 128, 0.4); border-radius: 14px; padding: 12px 10px; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: space-between; min-height: 135px;">
+                      <span style="font-size: 0.74rem; color: #cbd5e1; font-weight: 600; display: block;">Mochilas utilizadas</span>
+                      <img src="img/cultivos/mochila-fumigadora-azul.svg" alt="Mochilas utilizadas" style="width: 44px; height: 46px; object-fit: contain; margin: 4px 0;">
+                      <div>
+                        <strong id="res-card2-mezcla-preparada" style="font-size: 1.42rem; font-weight: 900; color: #ffffff; display: block; line-height: 1.1;">2 recargas</strong>
+                        <span id="res-card2-mezcla-sub" style="font-size: 0.72rem; color: #94a3b8; display: block; margin-top: 2px;">de 20 litros cada una</span>
+                      </div>
+                    </div>
+
+                    <!-- 4. Volumen total -->
+                    <div class="res-box-param" style="background: radial-gradient(circle at 50% 20%, rgba(6, 42, 22, 0.9) 0%, rgba(2, 20, 10, 0.95) 100%); border: 1.2px solid rgba(74, 222, 128, 0.4); border-radius: 14px; padding: 12px 10px; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: space-between; min-height: 125px;">
+                      <span style="font-size: 0.74rem; color: #cbd5e1; font-weight: 600; display: block;">Volumen total</span>
+                      <img src="img/cultivos/volumen-agua-splash.svg" alt="Volumen" style="width: 48px; height: 46px; object-fit: contain; margin: 4px 0;">
+                      <div>
+                        <strong id="res-card2-volumen-total" style="font-size: 1.42rem; font-weight: 900; color: #ffffff; display: block; line-height: 1.1;">40 L</strong>
+                        <span style="font-size: 0.72rem; color: #94a3b8; display: block; margin-top: 2px;">de agua preparada</span>
+                      </div>
+                    </div>
+
+                    <!-- 5. Tratamiento recomendado -->
+                    <div class="res-box-param" style="background: radial-gradient(circle at 50% 20%, rgba(6, 42, 22, 0.9) 0%, rgba(2, 20, 10, 0.95) 100%); border: 1.2px solid rgba(74, 222, 128, 0.4); border-radius: 14px; padding: 12px 10px; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: space-between; min-height: 125px;">
+                      <span style="font-size: 0.74rem; color: #cbd5e1; font-weight: 600; display: block;">Tratamiento recomendado</span>
+                      <div style="font-size: 2.1rem; line-height: 1; margin: 4px 0;">🍃</div>
+                      <div>
+                        <strong id="res-card2-tratamiento-recom" style="font-size: 0.98rem; font-weight: 900; color: #ffffff; display: block; line-height: 1.2; margin-bottom: 4px;">Jabón potásico</strong>
+                        <span class="badge-aplicado-pill" style="display: inline-block; background: #22c55e; color: #041209; border-radius: 9999px; padding: 2px 10px; font-size: 0.72rem; font-weight: 900;">✔ Aplicado</span>
+                      </div>
+                    </div>
+
+                    <!-- 6. Número de aplicaciones -->
+                    <div class="res-box-param" style="background: radial-gradient(circle at 50% 20%, rgba(6, 42, 22, 0.9) 0%, rgba(2, 20, 10, 0.95) 100%); border: 1.2px solid rgba(74, 222, 128, 0.4); border-radius: 14px; padding: 12px 10px; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: space-between; min-height: 125px;">
+                      <span style="font-size: 0.74rem; color: #cbd5e1; font-weight: 600; display: block;">Número de aplicaciones</span>
+                      <img src="img/cultivos/calendario-aplicacion.svg" alt="Calendario" style="width: 44px; height: 46px; object-fit: contain; margin: 4px 0;">
+                      <div>
+                        <strong id="res-card2-num-aplicaciones" style="font-size: 1.45rem; font-weight: 900; color: #ffffff; display: block; line-height: 1.1;">1</strong>
+                        <span style="font-size: 0.72rem; color: #94a3b8; display: block; margin-top: 2px;">aplicación registrada</span>
+                      </div>
+                    </div>
+
+                  </div>
+                </div>
+
+                <!-- COLUMNA DERECHA: RECOMENDACIONES + PRÓXIMAS ACCIONES -->
+                <div style="display: flex; flex-direction: column; gap: 14px;">
+                  
+                  <!-- Tarjeta Recomendaciones -->
+                  <div style="background: rgba(3, 20, 10, 0.85); border: 1.5px solid rgba(34, 197, 94, 0.5); border-radius: 18px; padding: 16px 18px; flex: 1;">
+                    <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 12px;">
+                      <span style="color: #22c55e; font-size: 1.25rem; font-weight: 900;">✔</span>
+                      <h3 style="font-size: 1.18rem; font-weight: 800; color: #ffffff; margin: 0;">Recomendaciones</h3>
+                    </div>
+                    <ul id="res-card2-lista-recom" style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 9px;">
+                      <li style="display: flex; align-items: flex-start; gap: 10px;">
+                        <span style="background: #22c55e; color: #041209; border-radius: 50%; width: 20px; height: 20px; display: inline-flex; align-items: center; justify-content: center; font-size: 0.72rem; font-weight: 900; flex-shrink: 0; margin-top: 2px;">✔</span>
+                        <span style="font-size: 0.85rem; color: #f1f5f9; line-height: 1.35;">Mantén el riego o humedad adecuada (sin encharcar).</span>
+                      </li>
+                      <li style="display: flex; align-items: flex-start; gap: 10px;">
+                        <span style="background: #22c55e; color: #041209; border-radius: 50%; width: 20px; height: 20px; display: inline-flex; align-items: center; justify-content: center; font-size: 0.72rem; font-weight: 900; flex-shrink: 0; margin-top: 2px;">✔</span>
+                        <span style="font-size: 0.85rem; color: #f1f5f9; line-height: 1.35;">Continúa aplicando jabón potásico cada 15–20 días.</span>
+                      </li>
+                      <li style="display: flex; align-items: flex-start; gap: 10px;">
+                        <span style="background: #22c55e; color: #041209; border-radius: 50%; width: 20px; height: 20px; display: inline-flex; align-items: center; justify-content: center; font-size: 0.72rem; font-weight: 900; flex-shrink: 0; margin-top: 2px;">✔</span>
+                        <span id="res-card2-recom-plagas-insumo" style="font-size: 0.85rem; color: #f1f5f9; line-height: 1.35;">Revisa presencia de plagas y refuerza con el insumo recomendado si es necesario.</span>
+                      </li>
+                      <li style="display: flex; align-items: flex-start; gap: 10px;">
+                        <span style="background: #22c55e; color: #041209; border-radius: 50%; width: 20px; height: 20px; display: inline-flex; align-items: center; justify-content: center; font-size: 0.72rem; font-weight: 900; flex-shrink: 0; margin-top: 2px;">✔</span>
+                        <span style="font-size: 0.85rem; color: #f1f5f9; line-height: 1.35;">Registra tus próximas aplicaciones.</span>
+                      </li>
+                    </ul>
+                  </div>
+
+                  <!-- Tarjeta Próximas acciones -->
+                  <div style="background: rgba(3, 20, 10, 0.85); border: 1.5px solid rgba(34, 197, 94, 0.5); border-radius: 18px; padding: 14px 18px;">
+                    <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 10px;">
+                      <span style="font-size: 1.2rem;">💡</span>
+                      <h3 style="font-size: 1.15rem; font-weight: 800; color: #facc15; margin: 0;">Próximas acciones</h3>
+                    </div>
+                    <div style="display: flex; flex-direction: column; gap: 7px; font-size: 0.84rem; color: #f1f5f9;">
+                      <div style="display: flex; align-items: center; gap: 10px;">
+                        <span style="font-size: 1.05rem;">🗓️</span>
+                        <span>Evaluar estado de tus plantas.</span>
+                      </div>
+                      <div style="display: flex; align-items: center; gap: 10px;">
+                        <span style="font-size: 1.05rem;">🗓️</span>
+                        <span>Aplicar fertilizante si se requiere (según análisis).</span>
+                      </div>
+                      <div style="display: flex; align-items: center; gap: 10px;">
+                        <span style="font-size: 1.05rem;">🗓️</span>
+                        <span>Mantener el control de plagas.</span>
+                      </div>
+                    </div>
+                  </div>
+
+                </div>
+
+              </div>
+
+              <!-- SECCIÓN INFERIOR: RESULTADO ESPERADO + BROTE DE PLANTA + MASCOTA FELIZ -->
+              <div class="resumen-resultado-banner" style="background: radial-gradient(circle at 70% 30%, rgba(6, 46, 26, 0.95) 0%, rgba(3, 24, 12, 0.98) 60%, rgba(1, 14, 7, 1) 100%); border: 1.5px solid rgba(74, 222, 128, 0.5); border-radius: 20px; padding: 18px 24px; display: grid; grid-template-columns: 1.1fr 1.35fr 0.65fr; gap: 16px; align-items: center; position: relative; overflow: hidden;">
+                
+                <!-- Lado Izquierdo: Resultado esperado -->
+                <div>
+                  <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 12px;">
+                    <span style="font-size: 1.35rem;">🏆</span>
+                    <h3 style="font-size: 1.25rem; font-weight: 800; color: #ffffff; margin: 0;">Resultado esperado</h3>
+                  </div>
+                  <ul style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 9px;">
+                    <li style="display: flex; align-items: center; gap: 10px;">
+                      <span style="background: #22c55e; color: #041209; border-radius: 50%; width: 20px; height: 20px; display: inline-flex; align-items: center; justify-content: center; font-size: 0.72rem; font-weight: 900; flex-shrink: 0;">✔</span>
+                      <span style="font-size: 0.88rem; color: #f1f5f9; font-weight: 600;">Plantas más sanas y fuertes.</span>
+                    </li>
+                    <li style="display: flex; align-items: center; gap: 10px;">
+                      <span style="background: #22c55e; color: #041209; border-radius: 50%; width: 20px; height: 20px; display: inline-flex; align-items: center; justify-content: center; font-size: 0.72rem; font-weight: 900; flex-shrink: 0;">✔</span>
+                      <span style="font-size: 0.88rem; color: #f1f5f9; font-weight: 600;">Mayor crecimiento y rendimiento.</span>
+                    </li>
+                    <li style="display: flex; align-items: center; gap: 10px;">
+                      <span style="background: #22c55e; color: #041209; border-radius: 50%; width: 20px; height: 20px; display: inline-flex; align-items: center; justify-content: center; font-size: 0.72rem; font-weight: 900; flex-shrink: 0;">✔</span>
+                      <span id="res-card2-resultado-cultivo" style="font-size: 0.88rem; color: #f1f5f9; font-weight: 600;">Maíz de mejor calidad.</span>
+                    </li>
+                  </ul>
+                </div>
+
+                <!-- Centro: Brote de Maíz en campo fértil + Bocadillo de texto -->
+                <div style="text-align: center; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+                  <img id="res-card2-brote-img" src="img/cultivos/brote-maiz-campo.svg" alt="Brote en campo" style="width: 175px; height: 110px; object-fit: contain; filter: drop-shadow(0 6px 14px rgba(0,0,0,0.5));">
+                  <div style="background: rgba(3, 20, 10, 0.95); border: 2px solid #22c55e; border-bottom: 3.5px solid #facc15; border-radius: 14px; padding: 7px 18px; color: #ffffff; font-weight: 900; font-size: 1.05rem; text-shadow: 0 2px 6px rgba(0,0,0,0.6); box-shadow: 0 4px 16px rgba(0,0,0,0.6); margin-top: -6px; z-index: 2; white-space: nowrap;">
+                    <span id="res-card2-speech-bubble">¡Tu maíz crece mejor con un buen manejo!</span>
+                  </div>
+                </div>
+
+                <!-- Lado Derecho: Mascota Choclo Feliz con Pulgar Arriba 👍 -->
+                <div style="text-align: center; display: flex; align-items: center; justify-content: center;">
+                  <img id="res-card2-mascota-img" src="img/cultivos/mascota-choclo-feliz.svg" alt="Mascota Maíz" style="width: 115px; height: 125px; object-fit: contain; filter: drop-shadow(0 6px 16px rgba(0,0,0,0.6));">
+                </div>
+
+              </div>
+
+              <!-- BARRA INFERIOR: SEGUIMIENTO ACTIVO + BOTÓN ACCIÓN -->
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 22px; padding-top: 14px; border-top: 1.5px solid rgba(34, 197, 94, 0.25); flex-wrap: wrap; gap: 14px;">
+                
+                <!-- Pill de Seguimiento Activo -->
+                <div style="display: inline-flex; align-items: center; gap: 10px; background: rgba(3, 24, 12, 0.95); border: 1.5px solid #22c55e; border-radius: 9999px; padding: 8px 22px; font-weight: 800; color: #ffffff; font-size: 0.95rem; box-shadow: 0 0 16px rgba(34, 197, 94, 0.35);">
+                  <span style="font-size: 1.2rem;">🍃</span>
+                  <span>Seguimiento activo</span>
+                  <span style="background: #22c55e; color: #041209; border-radius: 50%; width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center; font-size: 0.78rem; font-weight: 900;">✔</span>
+                </div>
+
+                <!-- Botón de éxito y confirmación -->
+                <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+                  <button type="button" onclick="HerramientasAgro.volverAEditarTratamiento()" style="background: transparent; border: none; color: #86efac; font-size: 0.88rem; font-weight: 600; cursor: pointer; text-decoration: underline; display: inline-flex; align-items: center; gap: 4px; margin-right: 4px;">
+                    ← Modificar dosis o fecha
+                  </button>
+
+                  <button type="button" class="btn-export-pdf-pill" onclick="HerramientasAgro.descargarFichaPdf('resumen')" style="border-radius: 9999px; border: 1.5px solid #22c55e; background: rgba(3, 28, 14, 0.85); color: #86efac; padding: 10px 22px; font-weight: 800; font-size: 0.92rem; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; transition: all 0.2s ease; box-shadow: 0 0 14px rgba(34, 197, 94, 0.25);">
+                    <span>📄</span> Descargar Ficha PDF
+                  </button>
+
+                  <button type="button" class="btn-export-wsp-pill" onclick="HerramientasAgro.compartirPorWhatsApp('resumen')" style="border-radius: 9999px; border: 1.5px solid #25D366; background: rgba(4, 32, 16, 0.85); color: #4ade80; padding: 10px 22px; font-weight: 800; font-size: 0.92rem; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; transition: all 0.2s ease; box-shadow: 0 0 14px rgba(37, 211, 102, 0.25);">
+                    <span>📲</span> Compartir por WhatsApp
+                  </button>
+
+                  <button type="button" id="btn-recom-guardar-exito" onclick="HerramientasAgro.guardarTratamientoExitoso(this)" class="btn-tratamiento-exito" style="border-radius: 9999px; padding: 13px 36px; font-weight: 900; font-size: 1.12rem; background: #22c55e; color: #041209; border: none; cursor: pointer; box-shadow: 0 0 28px rgba(34, 197, 94, 0.7); display: inline-flex; align-items: center; justify-content: center; gap: 10px; transition: all 0.25s ease;">
+                    ✔ Tratamiento aplicado con éxito
+                  </button>
+                </div>
+
+              </div>
+
+            </div>
+          </div>
+
+          <!-- Fila secundaria de Consejos y Recuerda (Ubicados al final) -->
+          <div id="recom-tips-row" style="margin-top: 24px; display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+            <!-- 3. Consejos clave -->
+            <div class="recom-card-box">
+              <h3><span>💡</span> Consejos clave</h3>
+              <ul class="recom-checklist-items">
+                <li><span class="check-icon">✓</span> Usa semillas certificadas y sanas.</li>
+                <li><span class="check-icon">✓</span> Mantén buen drenaje en el suelo.</li>
+                <li><span class="check-icon">✓</span> Evita el exceso de riego.</li>
+                <li><span class="check-icon">✓</span> Realiza rotación de cultivos.</li>
+              </ul>
+            </div>
+
+            <!-- 4. Recuerda -->
+            <div class="recom-card-box">
+              <div class="recom-remember-box">
+                <div>
+                  <h3 style="color: #ef4444; margin-bottom: 8px;"><span>⚠️</span> Recuerda</h3>
+                  <p style="font-size: 0.85rem; color: #cbd5e1; line-height: 1.55; margin: 0;">
+                    Siempre lee la etiqueta del producto y sigue las recomendaciones del fabricante para un uso seguro y efectivo.
+                  </p>
+                </div>
+                <img src="img/cultivos/agricultor-recomienda.svg" alt="Agricultor" class="farmer-avatar-thumbs">
+              </div>
+            </div>
+          </div>
+        </section>
+
+
+
+        <!-- ================================================================
+             PANTALLA 9: PANEL DE ADMINISTRADOR (DISEÑO PROFESIONAL IMAGEN 1)
+             ================================================================ -->
+        <section id="screen-admin" class="screen-content">
+          
+          <!-- Encabezado de Sección con Píldora Neón (Imagen 1) -->
+          <div class="section-header-row" style="margin-bottom: 20px;">
+            <div class="section-pill-title" id="admin-view-pill-title">
+              <span class="pill-icon" id="admin-view-pill-icon">📊</span>
+              <span id="admin-view-pill-text">Panel y Métricas</span>
+            </div>
+          </div>
+
+          <!-- Vista 0: Panel de Control y Métricas (Imagen 1 panel 1) -->
+          <div class="admin-tab-view active" id="admin-view-metricas">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px;">
+              <h2 style="font-size: 1.35rem; font-weight: 800; color: #ffffff; margin: 0;">Panel de Control</h2>
+              <select class="form-select" style="width: auto; padding: 6px 14px; font-size: 0.85rem; border-radius: 9999px;">
+                <option value="30">Últimos 30 días</option>
+                <option value="90">Últimos 3 meses</option>
+                <option value="365">Todo el año</option>
+              </select>
+            </div>
+
+            <!-- Grilla de 4 Estadísticas Superiores (Imagen 1) -->
+            <div class="admin-stats-grid-cyber">
+              <div class="admin-stat-card">
+                <div class="stat-icon-wrap icon-users">👥</div>
+                <div>
+                  <strong id="admin-metric-users">6</strong>
+                  <span>Usuarios</span>
+                </div>
+              </div>
+              <div class="admin-stat-card">
+                <div class="stat-icon-wrap icon-crops">🌱</div>
+                <div>
+                  <strong id="admin-metric-cultivos">12</strong>
+                  <span>Cultivos</span>
+                </div>
+              </div>
+              <div class="admin-stat-card">
+                <div class="stat-icon-wrap icon-ai">🔬</div>
+                <div>
+                  <strong id="admin-metric-analisis">48</strong>
+                  <span>Análisis IA</span>
+                </div>
+              </div>
+              <div class="admin-stat-card">
+                <div class="stat-icon-wrap icon-fichas">📖</div>
+                <div>
+                  <strong id="admin-metric-enfermedades">27</strong>
+                  <span>Fichas</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Fila de Gráficos de Métricas (Imagen 1) -->
+            <div class="admin-charts-row">
+              <!-- Gráfico 1: Diagnósticos por Mes (Curva SVG Verde) -->
+              <div class="admin-chart-box">
+                <div class="chart-header-row">
+                  <span>Diagnósticos por mes</span>
+                  <div style="display: flex; gap: 12px; font-size: 0.75rem; color: #94a3b8;">
+                    <span style="display: flex; align-items: center; gap: 4px;"><span style="width: 8px; height: 8px; border-radius: 50%; background: #22c55e;"></span> Maíz</span>
+                    <span style="display: flex; align-items: center; gap: 4px;"><span style="width: 8px; height: 8px; border-radius: 50%; background: #f59e0b;"></span> Papa</span>
+                    <span style="display: flex; align-items: center; gap: 4px;"><span style="width: 8px; height: 8px; border-radius: 50%; background: #38bdf8;"></span> Otros</span>
+                  </div>
+                </div>
+                <div style="display: flex; gap: 12px; height: 180px; align-items: flex-end;">
+                  <div style="display: flex; flex-direction: column; justify-content: space-between; height: 100%; font-size: 0.7rem; color: #64748b;">
+                    <span>18</span><span>16</span><span>14</span><span>12</span><span>10</span>
+                  </div>
+                  <div style="flex: 1; height: 100%; position: relative;">
+                    <svg width="100%" height="100%" viewBox="0 0 400 160" preserveAspectRatio="none">
+                      <defs>
+                        <linearGradient id="adminChartGrad" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="0%" stop-color="#22c55e" stop-opacity="0.45"/>
+                          <stop offset="100%" stop-color="#22c55e" stop-opacity="0"/>
+                        </linearGradient>
+                      </defs>
+                      <path d="M 10 130 Q 60 120 120 90 T 220 50 T 320 30 L 390 20 L 390 160 L 10 160 Z" fill="url(#adminChartGrad)"/>
+                      <path d="M 10 130 Q 60 120 120 90 T 220 50 T 320 30 L 390 20" fill="none" stroke="#22c55e" stroke-width="3.5" stroke-linecap="round"/>
+                      <circle cx="10" cy="130" r="4" fill="#22c55e"/>
+                      <circle cx="70" cy="115" r="4" fill="#22c55e"/>
+                      <circle cx="130" cy="85" r="4" fill="#22c55e"/>
+                      <circle cx="200" cy="60" r="4" fill="#22c55e"/>
+                      <circle cx="270" cy="40" r="4" fill="#22c55e"/>
+                      <circle cx="330" cy="28" r="4" fill="#22c55e"/>
+                      <circle cx="390" cy="20" r="5" fill="#4ade80" stroke="#041209" stroke-width="2"/>
+                    </svg>
+                    <div style="display: flex; justify-content: space-between; font-size: 0.72rem; color: #94a3b8; margin-top: 6px;">
+                      <span>Jun</span><span>Jul</span><span>Ago</span><span>Sep</span><span>Oct</span><span>Nov</span><span>Nov</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Gráfico 2: Enfermedades más frecuentes (Pie/Donut) -->
+              <div class="admin-chart-box">
+                <div class="chart-header-row">
+                  <span>Enfermedades más frecuentes</span>
+                </div>
+                <div style="display: flex; align-items: center; justify-content: center; gap: 20px; height: 180px;">
+                  <div style="width: 120px; height: 120px; position: relative;">
+                    <svg width="120" height="120" viewBox="0 0 100 100">
+                      <!-- Segmento 1: Roya 40% (Verde) -->
+                      <circle cx="50" cy="50" r="35" fill="none" stroke="#22c55e" stroke-width="24" stroke-dasharray="87.96 131.94" stroke-dashoffset="0" transform="rotate(-90 50 50)"/>
+                      <!-- Segmento 2: Mildiu 35% (Amarillo) -->
+                      <circle cx="50" cy="50" r="35" fill="none" stroke="#f59e0b" stroke-width="24" stroke-dasharray="76.96 142.94" stroke-dashoffset="-87.96" transform="rotate(-90 50 50)"/>
+                      <!-- Segmento 3: Mancha 25% (Azul) -->
+                      <circle cx="50" cy="50" r="35" fill="none" stroke="#38bdf8" stroke-width="24" stroke-dasharray="55 164.9" stroke-dashoffset="-164.92" transform="rotate(-90 50 50)"/>
+                    </svg>
+                  </div>
+                  <div style="font-size: 0.85rem; color: #cbd5e1; display: flex; flex-direction: column; gap: 8px;">
+                    <div style="display: flex; align-items: center; gap: 8px;"><span style="width: 10px; height: 10px; border-radius: 50%; background: #22c55e;"></span> <strong>Roya</strong> <span style="color:#94a3b8; margin-left: auto;">40%</span></div>
+                    <div style="display: flex; align-items: center; gap: 8px;"><span style="width: 10px; height: 10px; border-radius: 50%; background: #f59e0b;"></span> <strong>Mildiu</strong> <span style="color:#94a3b8; margin-left: auto;">35%</span></div>
+                    <div style="display: flex; align-items: center; gap: 8px;"><span style="width: 10px; height: 10px; border-radius: 50%; background: #38bdf8;"></span> <strong>Mancha</strong> <span style="color:#94a3b8; margin-left: auto;">25%</span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Acciones Rápidas del Administrador -->
+            <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 14px;">
+              <button class="btn btn-secondary btn-sm" type="button" onclick="AdminModule.exportExecutiveReport()">
+                📄 Imprimir / Reporte PDF
+              </button>
+              <button class="btn btn-secondary btn-sm" type="button" onclick="AdminModule.exportCsvData()">
+                📥 Exportar Datos (CSV)
+              </button>
+              <button class="btn btn-warning btn-sm" type="button" onclick="AdminModule.openAlertaModal()" style="background-color: #d97706; color: white; border: none; font-weight: 600;">
+                📢 Publicar Alerta Agrícola
+              </button>
+            </div>
+          </div>
+
+          <!-- Vista 1: Usuarios (Agricultores) -->
+          <div class="admin-tab-view" id="admin-view-usuarios">
+            <div class="admin-toolbar" style="display: flex; justify-content: space-between; align-items: center; gap: 12px;">
+              <input type="search" id="admin-buscar-usuario" class="form-input" placeholder="Buscar agricultor por nombre, correo o ubicación..." style="margin-bottom: 0; flex: 1;">
+              <button class="btn btn-primary" id="btn-admin-nuevo-usuario" type="button" onclick="AdminModule.openNewUserModal()" style="white-space: nowrap;">
+                + Registrar Agricultor
+              </button>
+            </div>
+            <div class="table-container">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Usuario / Correo</th>
+                    <th>Ubicación</th>
+                    <th>Teléfono</th>
+                    <th>Registro</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-tabla-usuarios-body"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Vista 2: Catálogo de Enfermedades (DISEÑO IMAGEN 1 PANEL 3) -->
+          <div class="admin-tab-view" id="admin-view-enfermedades">
+            <div class="admin-toolbar" style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px;">
+              <input type="search" id="admin-buscar-enfermedad" class="form-input" placeholder="Buscar enfermedad o cultivo..." style="margin-bottom: 0; flex: 1; min-width: 220px;">
+              <div style="display: flex; gap: 8px;">
+                <button class="btn btn-secondary btn-sm" id="btn-admin-importar-base" type="button" style="white-space: nowrap;" title="Guarda o restaura las 25 enfermedades oficiales validadas en Firestore">
+                  📥 Sincronizar 25 Enfermedades en Firebase
+                </button>
+                <button class="btn btn-primary btn-sm" id="btn-admin-nueva-enfermedad" type="button" onclick="AdminModule.openDiseaseForm(null)" style="white-space: nowrap;">
+                  + Nueva Ficha
+                </button>
+              </div>
+            </div>
+
+            <!-- Grilla de Tarjetas 3 Columnas (Imagen 1 panel 3) -->
+            <div class="admin-diseases-grid" id="admin-enfermedades-cards-grid">
+              <!-- Llenado dinámico por admin.js con las 25 enfermedades oficiales -->
+            </div>
+
+            <!-- Tabla de Respaldo Ocultable -->
+            <div class="table-container" style="margin-top: 24px; display: none;">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Enfermedad</th>
+                    <th>Cultivos afectados</th>
+                    <th>Fotos</th>
+                    <th>Síntomas principales</th>
+                    <th>Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-tabla-enfermedades-body"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Vista 3: Supervisar Cultivos de Usuarios (DISEÑO IMAGEN 1 PANEL 4) -->
+          <div class="admin-tab-view" id="admin-view-cultivos">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px; flex-wrap: wrap;">
+              <h3 style="margin: 0; color: #ffffff; font-size: 1.15rem; font-weight: 800;">Mis Cultivos Registrados</h3>
+              <div style="display: flex; gap: 8px; align-items: center;">
+                <select class="form-select" id="admin-filtro-cultivo-select" style="width: auto; padding: 6px 14px; font-size: 0.85rem; border-radius: 9999px;">
+                  <option value="todos">Todos</option>
+                  <option value="Papa">Papa</option>
+                  <option value="Maíz">Maíz</option>
+                  <option value="Café">Café</option>
+                  <option value="Arvejas">Arvejas</option>
+                  <option value="Haba">Haba</option>
+                </select>
+                <input type="search" id="admin-buscar-cultivo" class="form-input" placeholder="Buscar cultivo..." style="margin-bottom: 0; width: 200px;">
+              </div>
+            </div>
+
+            <!-- Diseño Split (Foto a la izquierda + Tabla a la derecha - Imagen 1 panel 4) -->
+            <div class="admin-crops-split">
+              <div class="crops-featured-box">
+                <img src="img/hero-campo.jpg" alt="Campo de cultivo" class="crops-featured-img" onerror="this.src='img/campo-andino.jpg'">
+              </div>
+              <div class="table-container" style="flex: 1; margin: 0;">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Nº</th>
+                      <th>Cultivo</th>
+                      <th>Área</th>
+                      <th>Estado</th>
+                      <th>Fecha registro</th>
+                      <th>Acciones</th>
+                    </tr>
+                  </thead>
+                  <tbody id="admin-tabla-cultivos-body"></tbody>
+                </table>
+                <div style="display: flex; justify-content: center; gap: 8px; padding: 14px 0 4px; align-items: center;">
+                  <button class="btn btn-secondary btn-sm" style="padding: 2px 8px;">&lt;</button>
+                  <span style="background: #22c55e; color: #041209; font-weight: 800; border-radius: 6px; padding: 2px 8px; font-size: 0.8rem;">1</span>
+                  <button class="btn btn-secondary btn-sm" style="padding: 2px 8px;">&gt;</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Vista 4: Fotos y Auditoría (DISEÑO IMAGEN 1 PANEL 5) -->
+          <div class="admin-tab-view" id="admin-view-historial">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px; flex-wrap: wrap;">
+              <h3 style="margin: 0; color: #ffffff; font-size: 1.15rem; font-weight: 800;">Historial de Fotografías</h3>
+              <div style="display: flex; gap: 8px; align-items: center;">
+                <select class="form-select" id="admin-filtro-audit-select" style="width: auto; padding: 6px 14px; font-size: 0.85rem; border-radius: 9999px;">
+                  <option value="todos">Todos</option>
+                  <option value="Maíz">Maíz</option>
+                  <option value="Papa">Papa</option>
+                  <option value="Café">Café</option>
+                  <option value="Arvejas">Arvejas</option>
+                </select>
+                <input type="search" id="admin-buscar-historial" class="form-input" placeholder="Buscar..." style="margin-bottom: 0; width: 180px;">
+                <button class="btn btn-primary btn-sm" type="button" onclick="AdminModule.exportHistoryCsv()" style="white-space: nowrap;">
+                  📥 Exportar
+                </button>
+              </div>
+            </div>
+
+            <!-- Grilla de Fotos de Auditoría (Imagen 1 panel 5) -->
+            <div class="admin-photos-grid" id="admin-auditoria-cards-grid">
+              <!-- Llenado dinámico por admin.js -->
+            </div>
+
+            <!-- Tabla de respaldo -->
+            <div class="table-container" style="display: none; margin-top: 20px;">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Fotografía</th>
+                    <th>Cultivo</th>
+                    <th>Diagnóstico / Problema</th>
+                    <th>Fecha</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-tabla-historial-body"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Vista 5: Reportes y Estadísticas (DISEÑO IMAGEN 1 PANEL 7) -->
+          <div class="admin-tab-view" id="admin-view-reportes">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 18px; flex-wrap: wrap;">
+              <h3 style="margin: 0; color: #ffffff; font-size: 1.25rem; font-weight: 800;">Reportes y Estadísticas</h3>
+              <select class="form-select" style="width: auto; padding: 6px 14px; font-size: 0.85rem; border-radius: 9999px;">
+                <option value="6">Últimos 6 meses</option>
+                <option value="12">Último año</option>
+              </select>
+            </div>
+
+            <!-- Pestañas de Reportes (Imagen 1 Panel 7) -->
+            <div class="admin-report-filter-btns" style="display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap;">
+              <button type="button" class="btn btn-primary btn-sm btn-report-subtab active" data-subtab="general" style="border-radius: 9999px;">General</button>
+              <button type="button" class="btn btn-secondary btn-sm btn-report-subtab" data-subtab="cultivos" style="border-radius: 9999px;">Cultivos</button>
+              <button type="button" class="btn btn-secondary btn-sm btn-report-subtab" data-subtab="enfermedades" style="border-radius: 9999px;">Enfermedades</button>
+              <button type="button" class="btn btn-secondary btn-sm btn-report-subtab" data-subtab="usuarios" style="border-radius: 9999px;">Usuarios</button>
+            </div>
+
+            <!-- Contenedor dinámico de subpestañas de Reportes -->
+            <div id="admin-reportes-subtab-content">
+              <div class="admin-charts-row">
+                <!-- Resumen General -->
+                <div class="admin-chart-box">
+                  <h4 style="color: #ffffff; font-size: 1rem; margin-bottom: 16px;">Resumen General</h4>
+                  <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; text-align: center;">
+                    <div style="background: rgba(4,20,11,0.7); padding: 18px 10px; border-radius: 12px; border: 1px solid rgba(34,197,94,0.2);">
+                      <strong style="font-size: 1.8rem; color: #ffffff; display: block;" id="report-stat-diag">0</strong>
+                      <span style="font-size: 0.78rem; color: #94a3b8;">Diagnósticos</span>
+                    </div>
+                    <div style="background: rgba(4,20,11,0.7); padding: 18px 10px; border-radius: 12px; border: 1px solid rgba(34,197,94,0.2);">
+                      <strong style="font-size: 1.8rem; color: #ffffff; display: block;" id="report-stat-cult">0</strong>
+                      <span style="font-size: 0.78rem; color: #94a3b8;">Cultivos</span>
+                    </div>
+                    <div style="background: rgba(4,20,11,0.7); padding: 18px 10px; border-radius: 12px; border: 1px solid rgba(34,197,94,0.2);">
+                      <strong style="font-size: 1.8rem; color: #ffffff; display: block;" id="report-stat-user">0</strong>
+                      <span style="font-size: 0.78rem; color: #94a3b8;">Usuarios</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Barras de Diagnósticos por Mes dinámicas -->
+                <div class="admin-chart-box">
+                  <h4 style="color: #ffffff; font-size: 1rem; margin-bottom: 14px;">Diagnósticos por mes</h4>
+                  <div style="display: flex; gap: 8px; height: 160px; align-items: flex-end; padding-top: 10px;" id="admin-report-month-bars-container">
+                    <!-- Generado dinámicamente según el historial real -->
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Vista 6: Gestión de Fertilizantes e Insumos (Exclusivo Administrador) -->
+          <div class="admin-tab-view" id="admin-view-insumos">
+            <div class="admin-toolbar" style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px;">
+              <input type="search" id="admin-buscar-insumo" class="form-input" placeholder="Buscar fertilizante, abono, fungicida o insecticida..." style="margin-bottom: 0; flex: 1; min-width: 240px;">
+              <button class="btn btn-primary" id="btn-admin-nuevo-insumo" type="button" onclick="AdminModule.openInsumoForm()" style="white-space: nowrap; border-radius: 9999px; font-weight: 700; padding: 10px 22px;">
+                + Nuevo Insumo / Fertilizante
+              </button>
+            </div>
+            <!-- Grilla dinámica de tarjetas de fertilizantes e insumos -->
+            <div class="admin-cards-grid" id="admin-insumos-cards-grid">
+              <!-- Renderizado dinámicamente por AdminModule.renderInsumosGrid() -->
+            </div>
+          </div>
+        </section>
+
+      </main>
+
+      <!-- Modal: Visor de Cámara en Vivo -->
+  <div class="modal" id="modal-camara-captura">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3>📸 Capturar fotografía de la planta</h3>
+        <button class="btn-close-modal" id="btn-cerrar-camara">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 12px;">
+          Centra la hoja o zona afectada dentro del visor y haz clic en Capturar:
+        </p>
+
+        <div class="camera-viewfinder-box">
+          <video id="camara-video-preview" class="camera-video-element" autoplay playsinline muted></video>
+          <div class="camera-reticle"></div>
+        </div>
+
+        <div id="camara-error-msg" class="hidden" style="background-color: #fee2e2; color: #b91c1c; padding: 10px; border-radius: 6px; margin-top: 10px; font-size: 0.85rem;"></div>
+
+        <div class="camera-controls-bar">
+          <button type="button" class="btn btn-secondary modal-close-trigger" onclick="AnalisisModule.stopCameraStream()">
+            Cancelar
+          </button>
+          <button type="button" class="btn btn-shutter" id="btn-capturar-foto-camara">
+            📸 Tomar foto ahora
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Administrador - Agregar / Editar Enfermedad -->
+  <div class="modal" id="modal-admin-enfermedad">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-header">
+        <h3 id="admin-enf-modal-titulo">Agregar nueva enfermedad</h3>
+        <button type="button" class="btn-close-modal modal-close-trigger">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="form-admin-enfermedad">
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
+            <div class="form-group">
+              <label class="form-label" for="admin-enf-nombre">Nombre común:</label>
+              <input type="text" id="admin-enf-nombre" class="form-input" placeholder="Ej: Roya de la arveja" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="admin-enf-cientifico">Nombre científico / Patógeno:</label>
+              <input type="text" id="admin-enf-cientifico" class="form-input" placeholder="Ej: Uromyces pisi">
+            </div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
+            <div class="form-group">
+              <label class="form-label" for="admin-enf-cultivos">Cultivos afectados (separados por coma):</label>
+              <input type="text" id="admin-enf-cultivos" class="form-input" placeholder="Papa, Choclo, Haba, Arvejas, Quinua" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="admin-enf-fuente">Fuente (opcional):</label>
+              <input type="text" id="admin-enf-fuente" class="form-input" placeholder="Ej: Doctor Agro Perú">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Fotos de la enfermedad (hasta 6):</label>
+            <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 8px;">
+              Con estas fotos el análisis de planta reconoce la enfermedad. Sube varias tomas (hoja, tallo, fruto) con buena luz.
+            </p>
+            <div class="foto-grid" id="admin-enf-fotos-preview"></div>
+            <input type="file" id="admin-enf-fotos-input" accept="image/*" multiple class="hidden">
+            <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px;">
+              <button type="button" class="btn btn-secondary btn-sm" onclick="document.getElementById('admin-enf-fotos-input').click()">
+                📷 Subir fotos de este equipo
+              </button>
+            </div>
+            <div style="display: flex; gap: 8px; margin-top: 8px;">
+              <input type="url" id="admin-enf-url-input" class="form-input" placeholder="O pega enlace/URL de imagen de Google o web (https://...)" style="margin-bottom: 0;">
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-admin-add-url-foto" style="white-space: nowrap;">
+                🌐 Agregar imagen de Google
+              </button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="admin-enf-sintomas">Síntomas característicos:</label>
+            <textarea id="admin-enf-sintomas" class="form-textarea" placeholder="Pústulas, color de manchas, apariencia..." required></textarea>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="admin-enf-causas">Causas y condiciones ambientales:</label>
+            <textarea id="admin-enf-causas" class="form-textarea" placeholder="Temperatura, humedad excesiva, falta de aireación..."></textarea>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="admin-enf-prevencion">Medidas de prevención recomendadas:</label>
+            <textarea id="admin-enf-prevencion" class="form-textarea" placeholder="Rotación, densidad, semillas sanas..."></textarea>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="admin-enf-accion">Qué hacer si ya apareció (Tratamiento):</label>
+            <textarea id="admin-enf-accion" class="form-textarea" placeholder="Manejo orgánico o fungicidas recomendados..."></textarea>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="admin-enf-evitar">Prácticas que se deben evitar:</label>
+            <textarea id="admin-enf-evitar" class="form-textarea" placeholder="Riego por aspersión de noche, dejar rastrojos..."></textarea>
+          </div>
+
+          <div class="modal-footer" style="padding-right: 0; padding-left: 0; border-top: none;">
+            <button type="button" class="btn btn-secondary modal-close-trigger">Cancelar</button>
+            <button type="submit" class="btn btn-primary">Guardar enfermedad</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Administrador - Agregar / Editar Insumo o Fertilizante (Solo Admin) -->
+  <div class="modal" id="modal-admin-insumo">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-header">
+        <h3 id="admin-insumo-modal-titulo">🧪 Nuevo Insumo o Fertilizante</h3>
+        <button type="button" class="btn-close-modal modal-close-trigger">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="form-admin-insumo">
+          <input type="hidden" id="admin-insumo-id">
+
+          <div style="display: grid; grid-template-columns: 1.2fr 1fr; gap: 14px;">
+            <div class="form-group">
+              <label class="form-label" for="admin-insumo-nombre">Nombre del insumo / producto:</label>
+              <input type="text" id="admin-insumo-nombre" class="form-input" placeholder="Ej: YaraMila Complex o Spinosad 120 SC" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="admin-insumo-tipo">Categoría / Tipo:</label>
+              <select id="admin-insumo-tipo" class="form-select" required>
+                <option value="Fertilizante balanceado NPK">🌱 Fertilizante químico / NPK</option>
+                <option value="Abono orgánico ecológico">🍃 Abono orgánico / Ecológico</option>
+                <option value="Fungicida protector">🛡️ Fungicida protector / sistémico</option>
+                <option value="Insecticida biológico">🐞 Insecticida biológico / químico</option>
+                <option value="Acaricida translaminar">🕷️ Acaricida</option>
+                <option value="Adherente y coadyuvante">💧 Adherente / Coadyuvante</option>
+                <option value="Bioestimulante foliar">⚡ Bioestimulante / Foliar</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
+            <div class="form-group">
+              <label class="form-label" for="admin-insumo-cultivos">Cultivos recomendados:</label>
+              <input type="text" id="admin-insumo-cultivos" class="form-input" placeholder="Ej: Arvejas, Papa, Maíz, Haba, Quinua" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="admin-insumo-dosis">Dosis recomendada:</label>
+              <input type="text" id="admin-insumo-dosis" class="form-input" placeholder="Ej: 20 ml por 20L o 100-200 g por planta" required>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="admin-insumo-modo">Método y modo de aplicación:</label>
+            <select id="admin-insumo-modo" class="form-select" required>
+              <option value="Foliar (mojar bien hojas y brotes tiernos)">🍃 Foliar (mojar bien hojas y brotes tiernos)</option>
+              <option value="Al suelo al pie de la planta o en aporque">🌱 Al suelo al pie de la planta o en aporque</option>
+              <option value="En el agua de riego / Fertirriego">💧 En el agua de riego / Fertirriego</option>
+              <option value="Al fondo del surco a la siembra">🌾 Al fondo del surco a la siembra</option>
+            </select>
+          </div>
+
+          <!-- Imagen del Insumo / Fertilizante (Archivo local o Enlace de Google) -->
+          <div class="form-group">
+            <label class="form-label">Fotografía del insumo o fertilizante:</label>
+            <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 8px;">
+              Puedes subir una imagen desde tu dispositivo o pegar un enlace/URL directo de Google Imágenes.
+            </p>
+            <div style="display: flex; gap: 14px; align-items: center; margin-bottom: 10px;">
+              <img id="admin-insumo-foto-preview" src="img/cultivos/yaramila-bolsa.svg" alt="Vista previa" style="width: 75px; height: 75px; object-fit: contain; border-radius: 8px; border: 1px solid rgba(34,197,94,0.4); background: rgba(0,0,0,0.4); padding: 4px;">
+              <div style="flex: 1;">
+                <input type="file" id="admin-insumo-foto-input" accept="image/*" class="hidden">
+                <button type="button" class="btn btn-secondary btn-sm" onclick="document.getElementById('admin-insumo-foto-input').click()" style="margin-bottom: 6px;">
+                  📷 Subir foto de mi equipo
+                </button>
+                <div style="display: flex; gap: 8px;">
+                  <input type="url" id="admin-insumo-url-input" class="form-input" placeholder="O pega enlace/URL de imagen de Google (https://...)" style="margin-bottom: 0; font-size: 0.82rem;">
+                  <button type="button" class="btn btn-secondary btn-sm" id="btn-admin-insumo-url-foto" style="white-space: nowrap;">
+                    🌐 Cargar de Google
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="admin-insumo-desc">Descripción técnica y beneficios:</label>
+            <textarea id="admin-insumo-desc" class="form-textarea" placeholder="Explica los beneficios, momento óptimo de aplicación y precauciones..." rows="3" required></textarea>
+          </div>
+
+          <div class="modal-footer" style="padding-right: 0; padding-left: 0; border-top: none;">
+            <button type="button" class="btn btn-secondary modal-close-trigger">Cancelar</button>
+            <button type="submit" class="btn btn-primary" style="font-weight: 700;">💾 Guardar insumo / fertilizante</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Administrador - Editar usuario -->
+  <div class="modal" id="modal-admin-usuario">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3>Editar usuario</h3>
+        <button type="button" class="btn-close-modal modal-close-trigger">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="form-admin-usuario">
+          <div class="form-group">
+            <label class="form-label" for="admin-user-nombre">Nombre completo:</label>
+            <input type="text" id="admin-user-nombre" class="form-input" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="admin-user-email">Correo (no se puede cambiar):</label>
+            <input type="email" id="admin-user-email" class="form-input" disabled>
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
+            <div class="form-group">
+              <label class="form-label" for="admin-user-telefono">Teléfono:</label>
+              <input type="tel" id="admin-user-telefono" class="form-input">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="admin-user-ubicacion">Ubicación:</label>
+              <input type="text" id="admin-user-ubicacion" class="form-input">
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="admin-user-estado">Estado de la cuenta:</label>
+            <select id="admin-user-estado" class="form-select">
+              <option value="activo">Activo</option>
+              <option value="suspendido">Suspendido (no podrá ingresar)</option>
+            </select>
+          </div>
+          <div class="modal-footer" style="padding-right: 0; padding-left: 0; border-top: none;">
+            <button type="button" class="btn btn-secondary modal-close-trigger">Cancelar</button>
+            <button type="submit" class="btn btn-primary">Guardar cambios</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Confirmación de Cerrar Sesión (DISEÑO IMAGEN 1 PANEL 8) -->
+  <div class="modal" id="modal-logout-confirm">
+    <div class="modal-dialog modal-sm" style="max-width: 380px; text-align: center; border: 1px solid rgba(34,197,94,0.35); box-shadow: 0 16px 50px rgba(0,0,0,0.8), 0 0 25px rgba(34,197,94,0.2);">
+      <div class="modal-body" style="padding: 32px 24px;">
+        <div style="font-size: 3rem; margin-bottom: 12px; filter: drop-shadow(0 0 12px rgba(34, 197, 94, 0.7));">🍃</div>
+        <h3 style="font-size: 1.35rem; font-weight: 800; color: #ffffff; margin-bottom: 8px;">¿Cerrar sesión?</h3>
+        <p style="font-size: 0.9rem; color: #94a3b8; margin-bottom: 24px;">¿Está seguro de que desea cerrar su sesión?</p>
+        <div style="display: flex; gap: 12px; justify-content: center;">
+          <button type="button" class="btn btn-secondary modal-close-trigger" style="flex: 1; border-radius: 9999px;">Cancelar</button>
+          <button type="button" class="btn btn-primary" id="btn-confirmar-logout" style="flex: 1; border-radius: 9999px;">Cerrar sesión</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Modal: Administrador - Registrar Nuevo Agricultor -->
+  <div class="modal" id="modal-admin-nuevo-usuario">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3>+ Registrar Nuevo Agricultor</h3>
+        <button type="button" class="btn-close-modal modal-close-trigger">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="form-admin-nuevo-usuario">
+          <div class="form-group">
+            <label class="form-label" for="admin-newuser-nombre">Nombre y Apellidos *</label>
+            <input type="text" id="admin-newuser-nombre" class="form-input" placeholder="Ej. Juan Quispe Mamani" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="admin-newuser-email">Correo Electrónico *</label>
+            <input type="email" id="admin-newuser-email" class="form-input" placeholder="agricultor@agrovida.com" required>
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
+            <div class="form-group">
+              <label class="form-label" for="admin-newuser-phone">Teléfono / WhatsApp</label>
+              <input type="tel" id="admin-newuser-phone" class="form-input" placeholder="+51 987 654 321">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="admin-newuser-location">Valle o Parcela</label>
+              <input type="text" id="admin-newuser-location" class="form-input" placeholder="Ej. Valle del Mantaro, Junín">
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="admin-newuser-password">Contraseña Provisional *</label>
+            <input type="password" id="admin-newuser-password" class="form-input" value="campo123" required>
+            <small style="color: var(--text-muted); font-size: 0.78rem;">El agricultor podrá cambiarla luego al iniciar sesión.</small>
+          </div>
+          <div class="modal-footer" style="padding-right: 0; padding-left: 0; border-top: none;">
+            <button type="button" class="btn btn-secondary modal-close-trigger">Cancelar</button>
+            <button type="submit" class="btn btn-primary">+ Dar de alta en el sistema</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Administrador - Publicar Alerta Agrícola Oficial -->
+  <div class="modal" id="modal-admin-alerta">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3>📢 Publicar Alerta Agrícola Oficial</h3>
+        <button type="button" class="btn-close-modal modal-close-trigger">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="form-admin-alerta">
+          <div class="form-group">
+            <label class="form-label" for="admin-alerta-titulo">Título del Aviso / Alerta *</label>
+            <input type="text" id="admin-alerta-titulo" class="form-input" placeholder="Ej. Riesgo inminente de Gota por humedad nocturna" required>
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
+            <div class="form-group">
+              <label class="form-label" for="admin-alerta-cultivo">Cultivo Afectado *</label>
+              <select id="admin-alerta-cultivo" class="form-select" required>
+                <option value="Todos los cultivos">Todos los cultivos del valle</option>
+                <option value="Papa">Papa</option>
+                <option value="Choclo">Choclo</option>
+                <option value="Haba">Haba</option>
+                <option value="Arvejas">Arvejas</option>
+                <option value="Quinua">Quinua</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="admin-alerta-severidad">Nivel de Riesgo *</label>
+              <select id="admin-alerta-severidad" class="form-select">
+                <option value="Alta">Riesgo Alto (Urgente)</option>
+                <option value="Media" selected>Riesgo Moderado</option>
+                <option value="Preventiva">Preventivo / Informativo</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="admin-alerta-mensaje">Recomendación Técnica Oficial *</label>
+            <textarea id="admin-alerta-mensaje" class="form-textarea" rows="3" placeholder="Indica medidas preventivas o tratamientos de control inmediato recomendados para el valle..." required></textarea>
+          </div>
+          <div class="modal-footer" style="padding-right: 0; padding-left: 0; border-top: none;">
+            <button type="button" class="btn btn-secondary modal-close-trigger">Cancelar</button>
+            <button type="submit" class="btn btn-primary" style="background-color: #d97706; border-color: #d97706;">📢 Emitir Alerta Sanitaria</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Detalle de Historial (Comparación Antes / Después) -->
+  <div class="modal" id="modal-historial-detalle">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-header">
+        <h3>Evolución y Seguimiento Fitosanitario</h3>
+        <button class="btn-close-modal modal-close-trigger">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div style="display: flex; justify-content: space-between; margin-bottom: 14px;">
+          <div>
+            <strong>Cultivo: <span id="historial-modal-crop">Papa</span></strong>
+            <span style="margin: 0 8px; color: var(--text-light);">|</span>
+            <span style="font-size: 0.85rem; color: var(--text-muted);">Fecha: <span id="historial-modal-date"></span></span>
+          </div>
+          <span class="status-badge" id="historial-modal-status-badge">En tratamiento</span>
+        </div>
+
+        <div class="comparison-grid">
+          <div class="comparison-box">
+            <img src="img/cultivos/hoja-enferma.jpg" alt="Fotografía anterior" id="historial-modal-img-antes">
+            <span class="comparison-label">Foto de detección inicial (Antes)</span>
+          </div>
+          <div class="comparison-box">
+            <img src="img/cultivos/hoja-sana.jpg" alt="Fotografía actual" id="historial-modal-img-despues">
+            <span class="comparison-label">Estado actual tras tratamiento (Después)</span>
+          </div>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 12px; background: rgba(4, 22, 12, 0.9); border: 1px solid rgba(34, 197, 94, 0.3); padding: 18px; border-radius: var(--radius-md);">
+          <div>
+            <strong style="color: #86efac; font-size: 0.95rem;">Problema registrado:</strong>
+            <p id="historial-modal-problem" style="font-size: 0.95rem; color: #ffffff; margin-top: 4px; line-height: 1.5;"></p>
+          </div>
+          <div>
+            <strong style="color: #86efac; font-size: 0.95rem;">Síntomas observados:</strong>
+            <p id="historial-modal-symptoms" style="font-size: 0.9rem; color: #e2e8f0; margin-top: 4px; line-height: 1.5;"></p>
+          </div>
+          <div>
+            <strong style="color: #86efac; font-size: 0.95rem;">Medidas y tratamiento aplicados:</strong>
+            <p id="historial-modal-actions" style="font-size: 0.9rem; color: #e2e8f0; margin-top: 4px; line-height: 1.5;"></p>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer" style="display: flex; justify-content: space-between; align-items: center;">
+        <button type="button" class="btn btn-danger btn-sm" id="btn-eliminar-historial-modal">
+          🗑️ Eliminar esta fotografía y registro
+        </button>
+        <button class="btn btn-secondary modal-close-trigger">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Lector de Guía Agrícola Completa -->
+  <div class="modal" id="modal-guia-detalle">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-header">
+        <h3 id="guia-modal-title" style="color: #ffffff !important; font-size: 1.25rem; font-weight: 800;">Guía Agronómica</h3>
+        <button class="btn-close-modal modal-close-trigger">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div style="display: flex; gap: 16px; align-items: center; margin-bottom: 20px;">
+          <img src="img/cultivos/papa.jpg" alt="Cultivo" id="guia-modal-img" style="width: 80px; height: 80px; border-radius: var(--radius-md); object-fit: cover; border: 1px solid rgba(34, 197, 94, 0.3);">
+          <div>
+            <div style="display: flex; gap: 16px; font-size: 0.9rem; flex-wrap: wrap;">
+              <span style="color: #e2e8f0;">⏱ Tiempo de cosecha: <strong id="guia-modal-tiempo" style="color: #86efac;"></strong></span>
+              <span style="color: #e2e8f0;">🌾 Rendimiento: <strong id="guia-modal-rendimiento" style="color: #86efac;"></strong></span>
+            </div>
+            <p style="font-size: 0.85rem; color: #a7f3d0; margin-top: 6px;">Manual de Buenas Prácticas Agrícolas (BPA) AgroVida.</p>
+          </div>
+        </div>
+
+        <div class="guide-reader-content">
+          <div class="guide-step-card">
+            <h4>1. Preparación del terreno</h4>
+            <p id="guia-sec-terreno"></p>
+          </div>
+          <div class="guide-step-card">
+            <h4>2. Siembra (Época y densidad)</h4>
+            <p id="guia-sec-siembra"></p>
+          </div>
+          <div class="guide-step-card">
+            <h4>3. Riego y manejo del agua</h4>
+            <p id="guia-sec-riego"></p>
+          </div>
+          <div class="guide-step-card">
+            <h4>4. Nutrición y abonamiento</h4>
+            <p id="guia-sec-nutricion"></p>
+          </div>
+          <div class="guide-step-card">
+            <h4>5. Enfermedades y plagas clave</h4>
+            <p id="guia-sec-enfermedades"></p>
+          </div>
+          <div class="guide-step-card">
+            <h4>6. Prevención</h4>
+            <p id="guia-sec-prevencion"></p>
+          </div>
+          <div class="guide-step-card">
+            <h4>7. Soluciones y manejo integrado</h4>
+            <p id="guia-sec-soluciones"></p>
+          </div>
+          <div class="guide-step-card">
+            <h4>8. Cosecha y poscosecha</h4>
+            <p id="guia-sec-cosecha"></p>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary modal-close-trigger">Cerrar guía</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Editar Perfil del Agricultor -->
+  <div class="modal" id="modal-editar-perfil">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3>Editar perfil del agricultor</h3>
+        <button class="btn-close-modal modal-close-trigger">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="form-editar-perfil">
+          <div class="form-group">
+            <label class="form-label" for="edit-perfil-nombre">Nombre completo:</label>
+            <input type="text" id="edit-perfil-nombre" class="form-input" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="edit-perfil-email">Correo electrónico:</label>
+            <input type="email" id="edit-perfil-email" class="form-input" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="edit-perfil-telefono">Teléfono / WhatsApp:</label>
+            <input type="tel" id="edit-perfil-telefono" class="form-input" placeholder="+51 987 654 321">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="edit-perfil-ubicacion">Ubicación / Parcela:</label>
+            <input type="text" id="edit-perfil-ubicacion" class="form-input" placeholder="Valle del Mantaro, Junín">
+          </div>
+          <div class="modal-footer" style="padding-right: 0; padding-left: 0; border-top: none;">
+            <button type="button" class="btn btn-secondary modal-close-trigger">Cancelar</button>
+            <button type="submit" class="btn btn-primary">Guardar cambios</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+
+
+  <!-- Modal: Detalle Técnico Oficial de Enfermedad (Imagen 1) -->
+  <div class="modal" id="modal-enfermedad-detalle">
+    <div class="modal-dialog modal-lg" style="max-width: 780px;">
+      <div class="modal-header">
+        <div>
+          <h3 id="enf-modal-nombre" style="color: #ffffff !important; font-size: 1.35rem; font-weight: 800; margin: 0;">Enfermedad</h3>
+          <p id="enf-modal-cientifico" style="color: #86efac; font-style: italic; margin: 4px 0 0; font-size: 0.92rem;"></p>
+        </div>
+        <button type="button" class="btn-close-modal modal-close-trigger">&times;</button>
+      </div>
+      <div class="modal-body" style="max-height: 75vh; overflow-y: auto;">
+        <!-- Header con imagen y metadatos -->
+        <div style="display: flex; gap: 18px; align-items: flex-start; margin-bottom: 20px; background: rgba(4, 20, 11, 0.7); border: 1px solid rgba(34, 197, 94, 0.25); border-radius: 12px; padding: 14px;">
+          <img id="enf-modal-foto" src="img/cultivos/hoja-enferma.jpg" alt="Foto Enfermedad" style="width: 140px; height: 110px; object-fit: cover; border-radius: 10px; border: 1px solid rgba(34, 197, 94, 0.35); flex-shrink: 0;" onerror="this.src='img/cultivos/hoja-enferma.jpg'">
+          <div style="flex: 1;">
+            <div id="enf-modal-pills" style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px;"></div>
+            <div style="font-size: 0.82rem; color: #cbd5e1; line-height: 1.4;">
+              <span id="enf-modal-fuente" style="display: inline-block; background: rgba(34, 197, 94, 0.15); color: #86efac; border: 1px solid rgba(34, 197, 94, 0.3); border-radius: 9999px; padding: 2px 10px; font-weight: 700; margin-bottom: 6px;"></span>
+              <p id="enf-modal-resumen" style="color: #e2e8f0; margin: 0;"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Secciones Técnicas -->
+        <div style="display: flex; flex-direction: column; gap: 12px;">
+          <div class="guide-step-card" style="margin-bottom: 0;">
+            <h4 style="color: #86efac !important; font-size: 1rem; margin-bottom: 6px; display: flex; align-items: center; gap: 8px;">
+              <span>🔍</span> Síntomas y Daños Visibles
+            </h4>
+            <p id="enf-modal-sintomas" style="color: #ffffff !important; line-height: 1.5; font-size: 0.9rem; margin: 0;"></p>
+          </div>
+
+          <div class="guide-step-card" style="margin-bottom: 0;">
+            <h4 style="color: #fde047 !important; font-size: 1rem; margin-bottom: 6px; display: flex; align-items: center; gap: 8px;">
+              <span>⚠️</span> Causas y Biología del Patógeno
+            </h4>
+            <p id="enf-modal-causas" style="color: #ffffff !important; line-height: 1.5; font-size: 0.9rem; margin: 0;"></p>
+          </div>
+
+          <div class="guide-step-card" style="margin-bottom: 0;">
+            <h4 style="color: #38bdf8 !important; font-size: 1rem; margin-bottom: 6px; display: flex; align-items: center; gap: 8px;">
+              <span>🛡️</span> Prevención Técnica Recomendada
+            </h4>
+            <p id="enf-modal-prevencion" style="color: #ffffff !important; line-height: 1.5; font-size: 0.9rem; margin: 0;"></p>
+          </div>
+
+          <div class="guide-step-card" style="margin-bottom: 0; border-left: 5px solid #22c55e !important;">
+            <h4 style="color: #86efac !important; font-size: 1rem; margin-bottom: 6px; display: flex; align-items: center; gap: 8px;">
+              <span>💡</span> Manejo y Tratamiento Fitosanitario
+            </h4>
+            <p id="enf-modal-quehacer" style="color: #ffffff !important; line-height: 1.5; font-size: 0.9rem; margin: 0;"></p>
+          </div>
+
+          <div class="guide-step-card" style="margin-bottom: 0; border-left: 5px solid #ef4444 !important; background: rgba(35, 12, 12, 0.85) !important;">
+            <h4 style="color: #fca5a5 !important; font-size: 1rem; margin-bottom: 6px; display: flex; align-items: center; gap: 8px;">
+              <span>🚫</span> Prácticas que debes evitar
+            </h4>
+            <p id="enf-modal-evitar" style="color: #fecaca !important; line-height: 1.5; font-size: 0.9rem; margin: 0;"></p>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer" style="display: flex; justify-content: space-between; align-items: center;">
+        <button type="button" class="btn btn-secondary modal-close-trigger">Cerrar</button>
+        <button type="button" class="btn btn-primary" id="btn-calcular-dosis-desde-enfermedad" style="display: flex; align-items: center; gap: 8px;">
+          <span>💧</span> Calcular dosis recomendada
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Administrador - Cambiar Imagen de Enfermedad (Google URL o Archivo) -->
+  <div class="modal" id="modal-cambiar-imagen-enfermedad">
+    <div class="modal-dialog" style="max-width: 520px;">
+      <div class="modal-header">
+        <h3 style="color: #ffffff !important; font-size: 1.2rem; font-weight: 800; display: flex; align-items: center; gap: 8px;">
+          <span>🖼️</span> Cambiar Imagen (Administrador)
+        </h3>
+        <button type="button" class="btn-close-modal modal-close-trigger">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size: 0.88rem; color: #cbd5e1; margin-bottom: 14px;">
+          Enfermedad: <strong id="admin-cambiar-img-enf-nombre" style="color: #86efac;"></strong>
+        </p>
+
+        <!-- Vista previa de la imagen actual y nueva -->
+        <div style="text-align: center; margin-bottom: 18px; padding: 12px; background: rgba(4, 20, 11, 0.85); border-radius: 12px; border: 1px dashed rgba(34, 197, 94, 0.4);">
+          <div style="font-size: 0.8rem; color: #94a3b8; margin-bottom: 6px;">Vista previa de la imagen:</div>
+          <img id="admin-cambiar-img-preview" src="img/cultivos/hoja-enferma.jpg" alt="Vista previa" style="max-width: 100%; height: 160px; object-fit: contain; border-radius: 8px; border: 1px solid rgba(34,197,94,0.3);" onerror="this.src='img/cultivos/hoja-enferma.jpg'">
+        </div>
+
+        <!-- Opción 1: Enlace de Google Imágenes o URL web -->
+        <div class="form-group" style="margin-bottom: 14px;">
+          <label class="form-label" for="admin-cambiar-img-url" style="color: #86efac; font-weight: 700;">
+            🔗 Pegar enlace de Google Imágenes o URL web:
+          </label>
+          <input type="url" id="admin-cambiar-img-url" class="form-input" placeholder="https://ejemplo.com/imagen.jpg o enlace de Google">
+          <small style="color: #94a3b8; font-size: 0.78rem;">Pega aquí la URL directa de la imagen encontrada en Google.</small>
+        </div>
+
+        <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 14px;">
+          <div style="flex: 1; height: 1px; background: rgba(34, 197, 94, 0.2);"></div>
+          <span style="font-size: 0.8rem; color: #94a3b8; font-weight: 600;">O SUBIR ARCHIVO</span>
+          <div style="flex: 1; height: 1px; background: rgba(34, 197, 94, 0.2);"></div>
+        </div>
+
+        <!-- Opción 2: Subir archivo de imagen -->
+        <div class="form-group" style="margin-bottom: 16px;">
+          <label class="form-label" for="admin-cambiar-img-file" style="color: #86efac; font-weight: 700;">
+            📁 Seleccionar fotografía desde el equipo:
+          </label>
+          <input type="file" id="admin-cambiar-img-file" class="form-input" accept="image/*">
+        </div>
+
+        <div id="admin-cambiar-img-error" style="display: none; color: #fca5a5; font-size: 0.85rem; background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.3); border-radius: 8px; padding: 8px 12px; margin-bottom: 14px;"></div>
+      </div>
+      <div class="modal-footer" style="display: flex; justify-content: space-between; align-items: center;">
+        <button type="button" class="btn btn-secondary modal-close-trigger">Cancelar</button>
+        <button type="button" class="btn btn-primary" id="btn-admin-guardar-imagen-enf" style="display: flex; align-items: center; gap: 8px;">
+          <span>💾</span> Guardar nueva imagen
+        </button>
+      </div>
+    </div>
+  </div>
+
+    <!-- Modal: Selector de Formato de Reporte (Excel vs PDF) -->
+  <div class="modal" id="modal-elegir-formato-reporte">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 style="display: flex; align-items: center; gap: 8px;">
+          <span>📊</span> Descargar reporte fitosanitario
+        </h3>
+        <button type="button" class="btn-close-modal modal-close-trigger">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 16px;">
+          Selecciona el formato en el que deseas exportar el resumen técnico de tus cultivos, tratamientos aplicados e historial fitosanitario:
+        </p>
+        
+        <div style="display: flex; flex-direction: column; gap: 12px;">
+          <!-- Opción Excel -->
+          <button type="button" class="btn" style="background: linear-gradient(135deg, rgba(16, 124, 65, 0.9), rgba(21, 128, 61, 0.95)); color: #ffffff; display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; border-radius: 12px; border: 1.5px solid #22c55e; cursor: pointer; text-align: left; transition: transform 0.2s, box-shadow 0.2s;" onclick="PerfilModule.descargarReporteExcel()">
+            <div style="display: flex; align-items: center; gap: 14px;">
+              <span style="font-size: 2rem;">📊</span>
+              <div>
+                <div style="font-size: 1rem; font-weight: 700; color: #ffffff;">Descargar en Excel (.csv)</div>
+                <div style="font-size: 0.78rem; color: #bbf7d0; margin-top: 2px;">Compatible con Microsoft Excel, Google Sheets, Calc y celulares</div>
+              </div>
+            </div>
+            <span style="font-size: 1.3rem;">⬇️</span>
+          </button>
+
+          <!-- Opción PDF -->
+          <button type="button" class="btn" style="background: linear-gradient(135deg, rgba(185, 28, 28, 0.9), rgba(220, 38, 38, 0.95)); color: #ffffff; display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; border-radius: 12px; border: 1.5px solid #ef4444; cursor: pointer; text-align: left; transition: transform 0.2s, box-shadow 0.2s;" onclick="PerfilModule.descargarReportePDF()">
+            <div style="display: flex; align-items: center; gap: 14px;">
+              <span style="font-size: 2rem;">📄</span>
+              <div>
+                <div style="font-size: 1rem; font-weight: 700; color: #ffffff;">Descargar en PDF oficial (.pdf)</div>
+                <div style="font-size: 0.78rem; color: #fecaca; margin-top: 2px;">Ficha técnica imprimible con sello oficial y vista previa gráfica</div>
+              </div>
+            </div>
+            <span style="font-size: 1.3rem;">⬇️</span>
+          </button>
+        </div>
+      </div>
+      <div class="modal-footer" style="display: flex; justify-content: flex-end;">
+        <button type="button" class="btn btn-secondary modal-close-trigger">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Configuración de Inteligencia Artificial (Gemini) -->
+  <div class="modal" id="modal-ia-config">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 style="display: flex; align-items: center; gap: 8px;">
+          <span>⚙️</span> Configurar Inteligencia Artificial
+        </h3>
+        <button type="button" class="btn-close-modal modal-close-trigger">&times;</button>
+      </div>
+      <div class="modal-body">
+        
+        <!-- Estado de Conexión -->
+        <div style="display: flex; align-items: center; justify-content: space-between; background: rgba(3, 20, 10, 0.85); padding: 12px 14px; border-radius: 10px; border: 1.5px solid rgba(34, 197, 94, 0.4); margin-bottom: 14px;">
+          <div>
+            <span style="font-size: 0.72rem; text-transform: uppercase; color: #86efac; font-weight: 800; display: block; letter-spacing: 0.5px;">Estado del motor de visión:</span>
+            <span id="ia-config-status-text" style="font-size: 0.88rem; color: #ffffff; font-weight: 600;">Comprobando estado...</span>
+          </div>
+          <span id="ia-config-status-badge" class="status-badge badge-warning" style="font-size: 0.78rem;">Verificando</span>
+        </div>
+
+        <p style="font-size: 0.84rem; color: var(--text-muted); line-height: 1.45; margin-bottom: 14px;">
+          AgroVida se conecta con <strong>Google Gemini Vision (2.5 / 2.0 Flash)</strong> para identificar con precisión cultivos andinos (papa, maíz, frejoles, arvejas, habas, quinua) y diagnosticar enfermedades.
+        </p>
+
+        <div class="form-group" style="margin-bottom: 12px;">
+          <label class="form-label" for="ia-config-api-key" style="display: flex; justify-content: space-between; align-items: center;">
+            <span>API Key de Google Gemini:</span>
+            <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener" style="color: #4ade80; font-size: 0.78rem; text-decoration: underline;">
+              Obtener clave gratuita en Google AI Studio ↗
+            </a>
+          </label>
+          <div style="position: relative;">
+            <input type="password" id="ia-config-api-key" class="form-input" placeholder="Ingresa tu API Key (ej: AIzaSy...)" style="padding-right: 44px; font-family: monospace; font-size: 0.85rem;">
+            <button type="button" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; font-size: 1rem; color: #86efac;" onclick="const el=document.getElementById('ia-config-api-key'); el.type = el.type==='password'?'text':'password';" title="Mostrar / ocultar clave">
+              👁️
+            </button>
+          </div>
+          <small style="font-size: 0.74rem; color: #94a3b8; display: block; margin-top: 6px;">
+            🔒 Tu clave se guarda exclusivamente en el almacenamiento seguro de tu propio navegador (localStorage). No se comparte ni se envía a servidores intermedios.
+          </small>
+        </div>
+
+        <div style="display: flex; gap: 8px; margin-top: 16px; flex-wrap: wrap;">
+          <button type="button" class="btn btn-outline" style="border-color: #38bdf8; color: #38bdf8;" onclick="GeminiAI.probarConexion()">
+            ⚡ Probar conexión ahora
+          </button>
+          <button type="button" class="btn btn-primary" style="flex: 1; min-width: 140px;" onclick="GeminiAI.guardarClaveDesdeModal()">
+            💾 Guardar clave
+          </button>
+        </div>
+
+      </div>
+      <div class="modal-footer" style="display: flex; justify-content: flex-end;">
+        <button type="button" class="btn btn-secondary modal-close-trigger">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts de la Aplicación en orden -->
+  <script src="js/firebase-config.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/cultivos.js"></script>
+  <script src="js/similitud.js"></script>
+  <script src="js/catalogo-features.js"></script>
+  <script src="js/vision-ai.js"></script>
+  <script src="js/gemini-ai.js"></script>
+  <script src="js/herramientas-agro.js"></script>
+  <script src="js/analisis.js"></script>
+  <script src="js/enfermedades.js"></script>
+  <script src="js/historial.js"></script>
+  <script src="js/biblioteca.js"></script>
+  <script src="js/perfil.js"></script>
+  <script src="js/admin.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 140" width="160" height="140">
+  <defs>
+    <linearGradient id="bucketGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0284c7"/>
+      <stop offset="35%" stop-color="#38bdf8"/>
+      <stop offset="85%" stop-color="#0369a1"/>
+      <stop offset="100%" stop-color="#075985"/>
+    </linearGradient>
+    <linearGradient id="waterGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#bae6fd"/>
+      <stop offset="60%" stop-color="#7dd3fc"/>
+      <stop offset="100%" stop-color="#38bdf8"/>
+    </linearGradient>
+    <linearGradient id="stickGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#f8fafc"/>
+      <stop offset="100%" stop-color="#cbd5e1"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Hojas verdes al lado izquierdo del balde (como en la Imagen 1) -->
+  <g opacity="0.95">
+    <path d="M 28 125 C 10 115 15 90 32 98 C 34 112 31 122 28 125 Z" fill="#22c55e"/>
+    <path d="M 18 112 C 4 100 12 82 26 90 C 26 102 22 110 18 112 Z" fill="#16a34a"/>
+    <path d="M 38 130 C 22 135 15 125 24 116 C 35 118 38 126 38 130 Z" fill="#4ade80"/>
+  </g>
+
+  <!-- Sombra bajo el balde -->
+  <ellipse cx="90" cy="128" rx="42" ry="7" fill="rgba(0,0,0,0.35)"/>
+
+  <!-- Cuerpo del balde azul -->
+  <path d="M 50 48 L 60 120 C 61 124 65 126 70 126 L 110 126 C 115 126 119 124 120 120 L 130 48 Z" fill="url(#bucketGrad)"/>
+
+  <!-- Anillos de relieve del balde -->
+  <path d="M 55 78 Q 90 85 125 78" stroke="#0284c7" stroke-width="2.5" fill="none" opacity="0.6"/>
+  <path d="M 58 100 Q 90 106 122 100" stroke="#0284c7" stroke-width="2" fill="none" opacity="0.5"/>
+
+  <!-- Elipse superior externa del balde -->
+  <ellipse cx="90" cy="48" rx="40" ry="12" fill="#0284c7"/>
+  <ellipse cx="90" cy="48" rx="38" ry="10" fill="#38bdf8"/>
+
+  <!-- Agua cristalina dentro del balde -->
+  <ellipse cx="90" cy="56" rx="35" ry="8" fill="url(#waterGrad)"/>
+  <!-- Ondas ligeras en el agua -->
+  <ellipse cx="90" cy="56" rx="26" ry="5" fill="#e0f2fe" opacity="0.8"/>
+  <ellipse cx="88" cy="56" rx="16" ry="3" fill="#ffffff" opacity="0.9"/>
+
+  <!-- Palo de madera / agitador blanco -->
+  <path d="M 104 15 L 110 18 L 86 85 L 80 82 Z" fill="url(#stickGrad)"/>
+  <ellipse cx="107" cy="16.5" rx="3" ry="1.5" fill="#94a3b8"/>
+</svg>

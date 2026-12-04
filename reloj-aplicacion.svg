@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="100%" height="100%">
+  <defs>
+    <linearGradient id="clockRimGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="50%" stop-color="#0284c7"/>
+      <stop offset="100%" stop-color="#075985"/>
+    </linearGradient>
+    <linearGradient id="clockLeaves" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4ade80"/>
+      <stop offset="100%" stop-color="#15803d"/>
+    </linearGradient>
+    <filter id="clockShadow" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="5" stdDeviation="5" flood-color="#000" flood-opacity="0.45"/>
+    </filter>
+  </defs>
+
+  <!-- Hojas verdes rodeando el reloj -->
+  <g opacity="0.95">
+    <path d="M 28 128 C 12 110 18 85 36 98 C 42 106 38 122 28 128 Z" fill="url(#clockLeaves)"/>
+    <path d="M 134 126 C 148 108 142 85 124 98 C 118 106 122 122 134 126 Z" fill="url(#clockLeaves)"/>
+    <path d="M 40 46 C 24 34 32 16 48 24 C 54 30 50 42 40 46 Z" fill="url(#clockLeaves)"/>
+  </g>
+
+  <!-- Patitas / soporte del reloj -->
+  <rect x="48" y="128" width="10" height="16" rx="4" transform="rotate(25 48 128)" fill="#0369a1"/>
+  <rect x="104" y="128" width="10" height="16" rx="4" transform="rotate(-25 104 128)" fill="#0369a1"/>
+
+  <!-- Campanas superiores (estilo despertador retro clásico) -->
+  <ellipse cx="48" cy="40" rx="14" ry="8" transform="rotate(-35 48 40)" fill="url(#clockRimGrad)" filter="url(#clockShadow)"/>
+  <ellipse cx="112" cy="40" rx="14" ry="8" transform="rotate(35 112 40)" fill="url(#clockRimGrad)" filter="url(#clockShadow)"/>
+  <!-- Martillo central -->
+  <rect x="76" y="24" width="8" height="12" rx="3" fill="#cbd5e1"/>
+
+  <!-- Sombra base -->
+  <ellipse cx="80" cy="148" rx="46" ry="7" fill="rgba(0,0,0,0.35)"/>
+
+  <!-- Aro exterior del reloj -->
+  <circle cx="80" cy="85" r="48" fill="url(#clockRimGrad)" filter="url(#clockShadow)"/>
+  <circle cx="80" cy="85" r="41" fill="#ffffff"/>
+
+  <!-- Marcas de horas en la esfera -->
+  <circle cx="80" cy="49" r="2.5" fill="#0284c7"/>
+  <circle cx="116" cy="85" r="2.5" fill="#0284c7"/>
+  <circle cx="80" cy="121" r="2.5" fill="#0284c7"/>
+  <circle cx="44" cy="85" r="2.5" fill="#0284c7"/>
+
+  <!-- Manecillas del reloj (Horas y Minutos) -->
+  <!-- Manecilla de minutos (apunta arriba a las 12 / 10) -->
+  <line x1="80" y1="85" x2="80" y2="56" stroke="#0f172a" stroke-width="3.5" stroke-linecap="round"/>
+  <!-- Manecilla de horas (apunta a las 10) -->
+  <line x1="80" y1="85" x2="62" y2="72" stroke="#0f172a" stroke-width="4.5" stroke-linecap="round"/>
+  <!-- Segundero azul celeste -->
+  <line x1="80" y1="85" x2="98" y2="102" stroke="#0ea5e9" stroke-width="2" stroke-linecap="round"/>
+  <!-- Centro / botón central de las manecillas -->
+  <circle cx="80" cy="85" r="4" fill="#0284c7"/>
+  <circle cx="80" cy="85" r="2" fill="#ffffff"/>
+
+  <!-- Reflejo de cristal de la esfera -->
+  <path d="M 48 64 C 62 50 98 50 112 64 C 98 56 62 56 48 64 Z" fill="#ffffff" opacity="0.8"/>
+</svg>

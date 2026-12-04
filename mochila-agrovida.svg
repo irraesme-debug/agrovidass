@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 360" width="100%" height="100%">
+  <defs>
+    <linearGradient id="tankWhite" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="60%" stop-color="#f1f5f9"/>
+      <stop offset="100%" stop-color="#cbd5e1"/>
+    </linearGradient>
+    <linearGradient id="agroGreen" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4ade80"/>
+      <stop offset="50%" stop-color="#22c55e"/>
+      <stop offset="100%" stop-color="#15803d"/>
+    </linearGradient>
+    <linearGradient id="strapDark" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#334155"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <filter id="sprayerShadow" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#000000" flood-opacity="0.6"/>
+    </filter>
+    <filter id="neonGlowLeaf" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="0" stdDeviation="6" flood-color="#22c55e" flood-opacity="0.5"/>
+    </filter>
+  </defs>
+
+  <!-- Hojas de fondo verdes con resplandor -->
+  <g opacity="0.85" filter="url(#neonGlowLeaf)">
+    <!-- Hoja izquierda -->
+    <path d="M 60 110 C 20 80 15 130 30 180 C 45 160 55 135 60 110 Z" fill="#16a34a"/>
+    <path d="M 30 180 C 42 155 50 130 60 110" stroke="#86efac" stroke-width="1.5" fill="none"/>
+    <!-- Hoja superior izquierda -->
+    <path d="M 90 60 C 50 40 45 80 65 110 C 75 95 85 80 90 60 Z" fill="#22c55e"/>
+    <!-- Hojas derecha fondo -->
+    <path d="M 230 140 C 270 110 285 160 265 210 C 250 190 240 165 230 140 Z" fill="#15803d"/>
+    <path d="M 230 140 C 248 175 258 195 265 210" stroke="#86efac" stroke-width="1.5" fill="none"/>
+    <path d="M 245 70 C 285 50 295 90 270 130 C 260 110 250 90 245 70 Z" fill="#22c55e"/>
+  </g>
+
+  <g filter="url(#sprayerShadow)">
+    <!-- Correas traseras acolchadas verdes/oscuras -->
+    <path d="M 95 65 C 65 90 55 170 65 240 L 78 240 C 70 170 80 95 105 75 Z" fill="url(#strapDark)"/>
+    <path d="M 97 68 C 72 92 63 165 72 235" stroke="#22c55e" stroke-width="3" fill="none"/>
+    
+    <path d="M 185 65 C 215 90 225 170 215 240 L 202 240 C 210 170 200 95 175 75 Z" fill="url(#strapDark)"/>
+    <path d="M 183 68 C 208 92 217 165 208 235" stroke="#22c55e" stroke-width="3" fill="none"/>
+
+    <!-- Tapa superior verde estriada con asa -->
+    <rect x="115" y="44" width="50" height="18" rx="4" fill="url(#agroGreen)"/>
+    <path d="M 117 48 L 117 58 M 123 48 L 123 58 M 129 48 L 129 58 M 135 48 L 135 58 M 141 48 L 141 58 M 147 48 L 147 58 M 153 48 L 153 58 M 159 48 L 159 58 M 163 48 L 163 58" stroke="#14532d" stroke-width="2"/>
+    <rect x="110" y="40" width="60" height="6" rx="3" fill="#86efac"/>
+    <path d="M 125 40 C 125 24 155 24 155 40" fill="none" stroke="url(#agroGreen)" stroke-width="6" stroke-linecap="round"/>
+
+    <!-- Base inferior verde reforzada con patas -->
+    <path d="M 80 230 L 200 230 C 208 230 212 236 210 248 L 204 270 C 202 276 195 280 188 280 L 92 280 C 85 280 78 276 76 270 L 70 248 C 68 236 72 230 80 230 Z" fill="url(#agroGreen)"/>
+    <!-- Ranuras de base -->
+    <rect x="90" y="246" width="100" height="6" rx="3" fill="#14532d" opacity="0.6"/>
+    <rect x="98" y="258" width="84" height="5" rx="2.5" fill="#14532d" opacity="0.6"/>
+
+    <!-- Tanque principal blanco ergonómico -->
+    <path d="M 88 64 C 88 58 96 54 106 54 L 174 54 C 184 54 192 58 192 64 L 198 232 C 198 236 194 238 188 238 L 92 238 C 86 238 82 236 82 232 Z" fill="url(#tankWhite)"/>
+    
+    <!-- Relieve y sombra lateral del tanque -->
+    <path d="M 86 66 L 94 232" stroke="#e2e8f0" stroke-width="4" stroke-linecap="round"/>
+    <path d="M 194 66 L 186 232" stroke="#94a3b8" stroke-width="5" stroke-linecap="round" opacity="0.5"/>
+
+    <!-- Medidor graduado de litros (5, 10, 15, 20L) -->
+    <g transform="translate(180, 85)" opacity="0.6">
+      <line x1="0" y1="0" x2="6" y2="0" stroke="#047857" stroke-width="2"/>
+      <line x1="0" y1="28" x2="10" y2="28" stroke="#047857" stroke-width="2.5"/>
+      <line x1="0" y1="56" x2="6" y2="56" stroke="#047857" stroke-width="2"/>
+      <line x1="0" y1="84" x2="10" y2="84" stroke="#047857" stroke-width="2.5"/>
+      <line x1="0" y1="112" x2="6" y2="112" stroke="#047857" stroke-width="2"/>
+    </g>
+
+    <!-- Logo AgroVida en el centro del tanque -->
+    <g transform="translate(140, 145)">
+      <!-- Hojas del logo -->
+      <path d="M 0 -8 C -14 -28 6 -38 0 -8 Z" fill="#22c55e"/>
+      <path d="M 0 -8 C 14 -28 -6 -38 0 -8 Z" fill="#16a34a"/>
+      <path d="M -12 -12 C -24 -20 -18 -32 -6 -24 Z" fill="#4ade80"/>
+      <path d="M 12 -12 C 24 -20 18 -32 6 -24 Z" fill="#22c55e"/>
+      <!-- Texto AgroVida -->
+      <text x="0" y="16" font-family="'Segoe UI', Roboto, sans-serif" font-size="14" font-weight="900" fill="#064e3b" text-anchor="middle" letter-spacing="0.5">AgroVida</text>
+    </g>
+
+    <!-- Manguera negra saliendo de la base derecha -->
+    <path d="M 198 260 C 235 275 250 210 240 140 C 235 90 255 50 262 30" fill="none" stroke="#0f172a" stroke-width="6" stroke-linecap="round"/>
+
+    <!-- Lanza metálica con empuñadura y boquilla -->
+    <g transform="translate(258, 20)">
+      <!-- Empuñadura verde/negra con gatillo -->
+      <rect x="-4" y="12" width="8" height="28" rx="3" fill="#1e293b"/>
+      <path d="M -4 24 L -10 28 L -4 32" stroke="#ef4444" stroke-width="3" fill="none"/>
+      <!-- Tubo de lanza metálico cromado -->
+      <line x1="0" y1="12" x2="8" y2="-65" stroke="#cbd5e1" stroke-width="4" stroke-linecap="round"/>
+      <!-- Acople y boquilla curva de bronce -->
+      <path d="M 8 -65 Q 12 -75 22 -72" fill="none" stroke="#ca8a04" stroke-width="4.5" stroke-linecap="round"/>
+      <circle cx="23" cy="-72" r="3.5" fill="#facc15"/>
+      <!-- Aspersión en cono -->
+      <path d="M 25 -72 L 40 -85 M 26 -70 L 45 -74 M 25 -68 L 42 -58" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-dasharray="3,3" opacity="0.8"/>
+    </g>
+  </g>
+</svg>

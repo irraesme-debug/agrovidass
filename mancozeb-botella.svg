@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 220" width="160" height="220">
+  <defs>
+    <linearGradient id="botGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#f1f5f9"/>
+      <stop offset="25%" stop-color="#ffffff"/>
+      <stop offset="75%" stop-color="#f8fafc"/>
+      <stop offset="100%" stop-color="#cbd5e1"/>
+    </linearGradient>
+    <linearGradient id="capGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#15803d"/>
+      <stop offset="50%" stop-color="#22c55e"/>
+      <stop offset="100%" stop-color="#166534"/>
+    </linearGradient>
+    <filter id="botShadow" x="-10%" y="-10%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#000" flood-opacity="0.35"/>
+    </filter>
+  </defs>
+  
+  <!-- Sombra en suelo -->
+  <ellipse cx="80" cy="208" rx="45" ry="8" fill="rgba(0,0,0,0.35)"/>
+  
+  <!-- Tapa verde -->
+  <rect x="62" y="16" width="36" height="24" rx="4" fill="url(#capGrad)" filter="url(#botShadow)"/>
+  <line x1="68" y1="20" x2="68" y2="36" stroke="#14532d" stroke-width="2"/>
+  <line x1="74" y1="20" x2="74" y2="36" stroke="#14532d" stroke-width="2"/>
+  <line x1="80" y1="20" x2="80" y2="36" stroke="#14532d" stroke-width="2"/>
+  <line x1="86" y1="20" x2="86" y2="36" stroke="#14532d" stroke-width="2"/>
+  <line x1="92" y1="20" x2="92" y2="36" stroke="#14532d" stroke-width="2"/>
+  
+  <!-- Cuello de botella -->
+  <rect x="66" y="38" width="28" height="14" fill="#e2e8f0"/>
+  
+  <!-- Hombros y Cuerpo -->
+  <path d="M 40 76 C 40 50 64 50 66 50 L 94 50 C 96 50 120 50 120 76 L 122 195 C 122 202 116 206 108 206 L 52 206 C 44 206 38 202 38 195 Z" fill="url(#botGrad)" filter="url(#botShadow)"/>
+  
+  <!-- Etiqueta -->
+  <rect x="42" y="86" width="76" height="98" rx="4" fill="#ffffff" stroke="#16a34a" stroke-width="2"/>
+  
+  <!-- Banda superior etiqueta -->
+  <rect x="42" y="86" width="76" height="22" rx="2" fill="#15803d"/>
+  <text x="80" y="101" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="9" font-weight="900" fill="#ffffff" text-anchor="middle" letter-spacing="0.5">MANCOZEB</text>
+  
+  <!-- Logo escudo en etiqueta -->
+  <circle cx="80" cy="132" r="16" fill="#f0fdf4" stroke="#22c55e" stroke-width="2"/>
+  <path d="M 74 132 L 78 136 L 87 127" fill="none" stroke="#15803d" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="80" cy="132" r="10" fill="none" stroke="#86efac" stroke-width="1.5" stroke-dasharray="2,2"/>
+  
+  <!-- Texto porcentaje -->
+  <text x="80" y="160" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="8.5" font-weight="800" fill="#0f172a" text-anchor="middle">80% WP</text>
+  <text x="80" y="171" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="6.5" font-weight="700" fill="#16a34a" text-anchor="middle">FUNGICIDA</text>
+  <rect x="48" y="176" width="64" height="4" fill="#22c55e" rx="2"/>
+</svg>
